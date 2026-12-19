@@ -25,27 +25,34 @@ function tick(){
   if($('time')){
     $('time').textContent=$('clock').textContent
     $('date').textContent=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})
+    if($('week')){
+      $('week').innerHTML=Array.from('SMTWTFS',(letter,i)=>{
+        const day=new Date(d)
+        day.setDate(d.getDate()-d.getDay()+i)
+        return `<div>${letter}<span class="${i===d.getDay()?'today':''}">${day.getDate()}</span></div>`
+      }).join('')
+    }
   }
 }
 setInterval(tick,1000)
-const wallpapers=['url("sky.png")','linear-gradient(155deg,#213351,#437b93 55%,#a3d8cf)','linear-gradient(145deg,#844b66,#d38ba5 60%,#f7c9a9)']
+const wallpapers=['url("cosmos.png")','linear-gradient(155deg,#464e40,#848d79 55%,#c1bdab)','linear-gradient(145deg,#765549,#ab8072 60%,#d8c5b1)']
 const custom=get('photo','')
 if(custom)wallpapers.push('url("'+custom+'")')
 function paint(){ $('wall').style.backgroundImage=wallpapers[get('wall',0)]||wallpapers[0] }
 paint()
 let view='',digits='',busy=false
 const icons={
-  lock:['锁屏','#6e7292,#34364e','<rect x="5" y="10" width="14" height="12" rx="3" fill="white" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
-  chat:['消息','#65e498,#19bb71','<path fill="white" stroke="none" d="M6 19Q1 16 1 11C1 0 23 0 23 11q0 10-14 9l-6 2z"/>'],
-  list:['通讯录','#ffbd88,#ff8168','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/>'],
-  cards:['字卡库','#bcafff,#8363da','<rect x="7" y="3" width="13" height="17" rx="2" transform="rotate(10 14 12)"/><path d="M4 6L2 20l10 2m-2-12h7m-7 4h4"/>'],
-  wall:['壁纸','#79d6f9,#4375da','<rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-5 3 3 5-6 5 6"/>'],
-  settings:['设置','#b4bdcd,#71798d','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 2"/>'],
-  notes:['备忘录','#ffdf80,#efaf3e','<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/>'],
-  room:['传讯','#ffacc6,#ee6999','<path fill="white" stroke="none" d="M12 21C-9 7 7-2 12 6c5-8 21 1 0 15"/>']
+  lock:['锁屏','#575a50','<rect x="5" y="10" width="14" height="12" rx="3" fill="white" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
+  chat:['消息','#818775','<path fill="white" stroke="none" d="M6 19Q1 16 1 11C1 0 23 0 23 11q0 10-14 9l-6 2z"/>'],
+  list:['通讯录','#b3a18e','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/>'],
+  cards:['字卡库','#999f89','<rect x="7" y="3" width="13" height="17" rx="2" transform="rotate(10 14 12)"/><path d="M4 6L2 20l10 2m-2-12h7m-7 4h4"/>'],
+  wall:['壁纸','#737e72','<rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-5 3 3 5-6 5 6"/>'],
+  settings:['设置','#99968c','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 2"/>'],
+  notes:['备忘录','#c8ad83','<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/>'],
+  room:['传讯','#bb8d7d','<path fill="white" stroke="none" d="M12 21C-9 7 7-2 12 6c5-8 21 1 0 15"/>']
 }
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k][2]}</svg>`
-const icon=k=>`<span class="icon" style="background:linear-gradient(${icons[k][1]})">${svg(k)}</span>`
+const icon=k=>`<span class="icon" style="background:${icons[k][1]}">${svg(k)}</span>`
 const app=(k,label=true)=>`<button aria-label="${icons[k][0]}" data-go="${k}">${icon(k)}${label?icons[k][0]:''}</button>`
 function key(k){
   if(view!=='lock'||busy)return
@@ -95,7 +102,7 @@ function show(next){
     return tick()
   }
   if(view==='home'){
-    page.innerHTML=`<section><div class="widget" style="background-image:linear-gradient(#23164c33,#23164c55),url(sky.png);background-position:center 74%"><b id="time"></b><span id="date"></span></div>
+    page.innerHTML=`<section><div class="widget"><b id="time"></b><span id="date"></span><div id="week"></div></div>
     <div class="grid">${['room','cards','notes','wall'].map(k=>app(k)).join('')}</div>
     <div class="dock">${['chat','list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
     return tick()
@@ -168,3 +175,4 @@ function show(next){
   }
 }
 show('lock')
+

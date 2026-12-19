@@ -1,10 +1,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 16% 8%,#fffbfe,transparent 57%),radial-gradient(ellipse at 95% 90%,#fcecf5,transparent 60%),#e8e8fa;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;color:white}
 main{display:grid;place-items:center;height:100dvh;overflow:hidden}
-#phone{position:relative;width:402px;height:856px;border-radius:62px;padding:11px;background:#09090c;box-shadow:inset 0 0 0 1px #565565,inset 0 0 0 3px #d7d7e2,inset 0 0 0 5px #595963,0 32px 75px -16px #45386b66,0 5px 14px #30294626;transform:scale(var(--scale,1));grid-area:1/1}
+#phone{position:relative;width:402px;height:856px;border-radius:62px;padding:11px;background:#09090c;box-shadow:inset 0 0 0 1px #565565,inset 0 0 0 3px #d7d7e2,inset 0 0 0 5px #595963,0 32px 75px -16px #483d3260,0 5px 14px #30294626;transform:scale(var(--scale,1));grid-area:1/1}
 #phone:before,#phone:after{content:"";position:absolute;left:-3px;top:182px;width:4px;height:62px;background:linear-gradient(#777487,#c7c6d1,#676573);border-radius:3px;box-shadow:0 78px #888694}
 #phone:after{left:auto;right:-3px;top:254px;height:97px;box-shadow:none}
-#screen{height:100%;isolation:isolate;position:relative;overflow:hidden;border-radius:51px;background:#625d99}
+#screen{height:100%;isolation:isolate;position:relative;overflow:hidden;border-radius:51px;background:#625c49}
 #wall,#page,section{position:absolute;inset:0}
 #wall,.sample,.widget{background:center/cover no-repeat}
 #wall{z-index:-1;transition:filter .35s}
@@ -46,22 +46,22 @@ section{padding:68px 22px 36px;animation:open .25s ease-out}
 .grid button{font-size:13px;text-shadow:0 1px 4px #15132d}
 .grid span{margin-bottom:5px}
 .light{color:#201e2b}
-.light section{background:#f3f3f9;padding:53px 0 32px;display:flex;flex-direction:column}
+.light section{background:#f5f4ef;padding:53px 0 32px;display:flex;flex-direction:column}
 nav{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;text-align:center;min-height:49px;border-bottom:1px solid #dddde5}
-nav button,.link{color:#6260cf}
+nav button,.link{color:#636947}
 nav b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .content{padding:18px;overflow:auto;flex:1}
 .row,input,textarea,.primary{background:white;border-radius:15px;padding:15px;width:100%;text-align:left;margin-bottom:12px;overflow-wrap:anywhere}
 .row{display:flex;gap:13px;align-items:center}
 .row div{min-width:0;flex:1}
 .row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#888694;margin-top:6px}
-.primary{background:#7368c7;color:white;text-align:center}
+.primary{background:#757966;color:white;text-align:center}
 label,p{display:block;font-size:14px;line-height:1.7;color:#737186;margin:10px 3px}
 textarea{height:390px;resize:none;line-height:1.7}
 .sample{width:30%;height:182px;border-radius:17px;margin:10px 1.6% 25px}
-.selected{outline:3px solid #7368c7;outline-offset:3px}
+.selected{outline:3px solid #757966;outline-offset:3px}
 .bubble{width:fit-content;max-width:80%;padding:11px 15px;background:white;border-radius:17px 17px 17px 4px;margin-bottom:14px;overflow-wrap:anywhere;white-space:pre-wrap}
-.mine{margin-left:auto;background:#7064c8;color:white;border-radius:17px 17px 4px}
+.mine{margin-left:auto;background:#757966;color:white;border-radius:17px 17px 4px}
 form{display:flex;padding:10px;gap:10px}
 form input{margin:0;flex:1}
 form button{width:48px}
@@ -70,3 +70,20 @@ main{grid-template:100% / 100%}
 .widget #date{font-size:17px}
 .lock #time{font-size:78px}
 .lock #prompt{margin-top:47px}
+
+body{background:linear-gradient(125deg,#e9e6dc,#faf9f6 43%,#efece5 77%,#e4dfd6)}
+#wall:after{background:linear-gradient(#231c1217,#201e1420 45%,#19191450)}
+.lock #time{font:normal 88px/1.01 "Times New Roman",serif;letter-spacing:-3px}
+.lock #date{font-size:16px;letter-spacing:2px;font-weight:400}
+.lock #prompt{font-size:16px;letter-spacing:3px;margin-top:43px}
+.keys button{background:#faf8ee26;box-shadow:inset 0 0 0 1px #ffffff50;backdrop-filter:blur(9px);font:300 34px/38px "Segoe UI",sans-serif}
+.keys small{font-weight:400;font-size:9px}
+.actions button{font-size:14px;letter-spacing:1px}
+.widget{display:grid;grid-template-columns:1fr auto;align-items:center;background:#fffdf1df;color:#48483d;backdrop-filter:blur(15px);text-shadow:none;padding:14px 21px 18px}
+.widget #time{font:normal 44px Georgia;letter-spacing:-2px}
+.widget #date{font-size:14px;margin:5px 0 0}
+#week{grid-column:span 2;display:flex;justify-content:space-between;text-align:center;font:11px Georgia;color:#867c67}
+#week span{display:block;width:29px;margin-top:5px;color:#474738;font:16px/29px Georgia}
+#week .today{background:#83866f;color:white;border-radius:50%}
+.icon svg{width:32px;height:32px}
+.dock{background:#fffcf077}
