@@ -19,23 +19,18 @@ function tick(){
   if($('time')){
     $('time').textContent=$('clock').textContent
     $('date').textContent=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})
-    if($('week')){
-      $('week').innerHTML=Array.from('SMTWTFS',(letter,i)=>{
-        const day=new Date(d)
-        day.setDate(d.getDate()-d.getDay()+i)
-        return `<div>${letter}<span class="${i===d.getDay()?'today':''}">${day.getDate()}</span></div>`
-      }).join('')
-    }
   }
 }
 setInterval(tick,1000)
-const wallpapers=['url("cosmos.png")','linear-gradient(155deg,#464e40,#848d79 55%,#c1bdab)','linear-gradient(145deg,#765549,#ab8072 60%,#d8c5b1)']
+const wallpapers=['url("sea.png")','linear-gradient(155deg,#464e40,#848d79 55%,#c1bdab)','linear-gradient(145deg,#765549,#ab8072 60%,#d8c5b1)']
 const custom=get('photo','')
-if(custom)wallpapers.push('url("'+custom+'")')
+if(custom)wallpapers[3]='url("'+custom+'")'
+wallpapers[4]='url("cosmos.png")'
 function paint(){ $('wall').style.backgroundImage=wallpapers[get('wall',0)]||wallpapers[0] }
 paint()
 let view='',digits='',busy=false
 const icons={
+  album:['相册','#fff','<rect x="3" y="4" width="18" height="16" rx="2"/>'],
   lock:['锁屏','#575a50','<rect x="5" y="10" width="14" height="12" rx="3" fill="white" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
   chat:['微信','#789271','<path d="M12 16H8l-4 2 1-4C-3 6 10-2 16 6l1 2"/><path d="M20 19l1 3-4-2c-10 1-10-12 0-11 7 0 8 7 3 10Z"/><path d="M6 8h.1M11 8h.1m3 5h.1m4 0h.1"/>'],
   mail:['信箱','#ab8c76','<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>'],
@@ -56,6 +51,7 @@ function key(k){
   if(k==='Backspace')digits=digits.slice(0,-1)
   else if(/^\d$/.test(k))digits+=k
   else return
+  page.classList.add('typing')
   $('prompt').textContent='输入密码'
   Array.from($('dots').children).forEach((el,i)=>el.classList.toggle('on',i<digits.length))
   if(digits.length===4){
@@ -71,7 +67,7 @@ function key(k){
   }
 }
 document.onkeydown=e=>key(e.key)
-$('bar').onclick=()=>{if(view!=='lock')show('home')}
+$('bar').onclick=()=>{if(view==='lock')key('Backspace');else show('home')}
 page.onclick=e=>{
   const b=e.target.closest('button')
   if(!b)return
@@ -83,21 +79,22 @@ page.onclick=e=>{
 const deck=()=>get('cards',['我在，慢慢说。','刚才也在想你。','今天有没有遇到开心的事？','好想隔着屏幕抱抱你。','今晚的月亮很好看，想和你一起看。','再陪我聊一会儿吧。'])
 function show(next){
   view=next
+  page.className=next
+  $('screen').dataset.view=next
   page.scrollTop=0
   toast('')
   $('screen').className=['home','lock'].includes(view)?'':'light'
   if(view==='lock'){
     digits=''
-    page.innerHTML=`<div class="lock">${svg('lock')}<div id="date"></div><div id="time"></div><div id="prompt">输入密码</div><div id="dots">${'<i></i>'.repeat(4)}</div>
+    page.innerHTML=`<div class="lock"><button id="wake" aria-label="打开密码键盘"><span>上滑解锁</span></button>${svg('lock')}<div id="date"></div><div id="time"></div><div id="prompt">输入密码</div><div id="dots">${'<i></i>'.repeat(4)}</div>
     <div class="keys">${['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ',null].map((a,i)=>`<button data-key="${(i+1)%10}">${(i+1)%10}${a===null?'':'<small>'+(a||'&nbsp;')+'</small>'}</button>`).join('')}</div>
     <div class="actions"><button id="hint">密码提示</button><button data-key="Backspace">删除</button></div></div>`
+    $('wake').onclick=()=>key('Backspace')
     $('hint').onclick=()=>toast(get('pin','0520')==='0520'?'初始密码为 0520':'请输入你设置的四位密码')
     return tick()
   }
   if(view==='home'){
-    page.innerHTML=`<section><div class="widget"><b id="time"></b><span id="date"></span><div id="week"></div></div>
-    <div class="grid">${['chat','mail','money','health','cards','notes','wall','theme'].map(k=>app(k)).join('')}</div>
-    <div class="dock">${['list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
+    desktop()
     return tick()
   }
   if(features[view])return features[view]()
@@ -126,7 +123,7 @@ function show(next){
     }
   }else if(view==='wall'){
     body.innerHTML=wallpapers.map((w,i)=>`<button aria-label="壁纸 ${i+1}" data-bg="${i}" class="sample ${i===get('wall',0)?'selected':''}"></button>`).join('')+'<input hidden type="file" id="file" accept="image/*"><button id="upload" class="primary">从相册选择</button><p>轻点图片即可同时更换锁屏和桌面壁纸。</p>'
-    body.querySelectorAll('.sample').forEach((b,i)=>b.style.backgroundImage=wallpapers[i])
+    body.querySelectorAll('.sample').forEach((b,i)=>b.style.backgroundImage=wallpapers[b.dataset.bg])
     $('upload').onclick=()=>$('file').click()
     $('file').onchange=async e=>{
       const f=e.target.files[0]
@@ -153,4 +150,3 @@ function show(next){
     $('save').onclick=()=>{if(save('notes',$('edit').value))show('home')}
   }
 }
-

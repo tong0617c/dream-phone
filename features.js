@@ -6,16 +6,17 @@ const on=(id,fn)=>$(id).onclick=fn
 const dateKey=(d=new Date())=>[d.getFullYear(),... [d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0'))].join('-')
 const stamp=t=>t?new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''
 const options=(values,current)=>values.map(([id,label])=>`<option value="${id}" ${id==current?'selected':''}>${esc(label)}</option>`).join('')
-const apps=['chat','mail','money','health','cards','notes','wall','theme','list','settings','lock']
+const apps=['album','chat','mail','money','health','cards','notes','wall','theme','list','settings','lock']
 function tile(k,v){
+  if(!v.photo&&!v.glyph&&!v.color)return painted(k)
   return `<span class="icon" style="background:${v.color||icons[k][1]}">${v.photo?`<img src="${v.photo}" alt="">`:svg(v.glyph||k)}</span>`
 }
-async function thumbnail(file){
+async function thumbnail(file,size=160){
   const img=await createImageBitmap(file)
   const c=document.createElement('canvas')
-  c.width=c.height=160
+  c.width=c.height=size
   const a=Math.min(img.width,img.height)
-  c.getContext('2d').drawImage(img,(img.width-a)/2,(img.height-a)/2,a,a,0,0,160,160)
+  c.getContext('2d').drawImage(img,(img.width-a)/2,(img.height-a)/2,a,a,0,0,size,size)
   img.close()
   return c.toDataURL('image/jpeg',.85)
 }
@@ -23,7 +24,7 @@ function theme(k='chat'){
   const body=shell('应用外观')
   const v=get('icon-'+k,{})
   const items=apps.map(id=>[id,icons[id][0]])
-  body.innerHTML=`<div id="sample"></div><label>选择应用<select id="target">${options(items,k)}</select></label>
+  body.innerHTML=`<button class="row" data-go="album">照片与纪念日 ›</button><div id="sample"></div><label>选择应用<select id="target">${options(items,k)}</select></label>
   <label>图标底色<input id="color" type="color" value="${v.color||icons[k][1]}"></label>
   <label>图标图案<select id="glyph">${options(items,v.glyph||k)}</select></label>
   <label>或者上传整张图标<input id="file" type="file" accept="image/*"></label>
@@ -56,11 +57,26 @@ function cards(){
   const body=shell('字卡库')
   const [min,max]=get('range',[1,1])
   const nums=Array.from({length:7},(_,i)=>[i+1,String(i+1)])
-  body.innerHTML=`<p>每行一张，行首加 # 暂停使用。微信和信箱共用这个卡库。</p><textarea id="edit"></textarea>
+  body.innerHTML=`<div class="spread">${[1,2,3].map(i=>'<button class="paper" aria-label="抽第'+i+'张"><span>✧</span>♡<span>✧</span></button>').join('')}</div>
+  <p id="result">选一张，看看 TA 想说什么</p>
+  <div class="cardhead"><b>我的字卡</b><small>${deck().filter(x=>!x.startsWith('#')).length} 张启用中</small></div>
+  <p>每行一张，行首加 # 暂停使用。微信和信箱共用这个卡库。</p><textarea id="edit"></textarea>
   <div class="line">随机拼接<select id="min">${options(nums,min)}</select>至<select id="max">${options(nums,max)}</select>张</div>
-  <button class="primary" id="save">保存</button><button class="link" id="test">试抽已保存的字卡</button><p id="result"></p>`
+  <button class="primary" id="save">保存</button>`
   $('edit').value=deck().join('\n')
-  on('test',()=>$('result').textContent=draw())
+  body.querySelectorAll('.paper').forEach(btn=>btn.onclick=()=>{
+    if(btn.classList.contains('flipped')){
+      btn.classList.remove('flipped')
+      btn.innerHTML='<span>✧</span>♡<span>✧</span>'
+      $('result').textContent='选一张，看看 TA 想说什么'
+      return
+    }
+    const text=draw()
+    btn.classList.add('flipped')
+    btn.textContent=Array.from(text).length>18?Array.from(text).slice(0,17).join('')+'…':text
+    $('result').textContent=text
+    btn.animate([{scale:'0 1'},{scale:'1 1'}],{duration:230})
+  })
   on('save',()=>{
     const rows=$('edit').value.split('\n').map(x=>x.trim()).filter(Boolean)
     if(!rows.some(x=>!x.startsWith('#')))return toast('至少启用一张字卡')
@@ -76,6 +92,7 @@ const thread=(id=active)=>id==='main'?'messages':'thread-'+id
 const myName=()=>get('myName','我')
 function avatar(id){
   const photo=get('avatar-'+id,'')
+  if(!photo&&['me','main'].includes(id))return `<span class="avatar cat ${id}"></span>`
   const name=id==='me'?myName():contacts().find(x=>x.id===id).name
   return `<span class="avatar ${id==='me'?'self':''}">${photo?`<img src="${photo}" alt="">`:esc(Array.from(name)[0])}</span>`
 }
@@ -111,7 +128,7 @@ function profile(){
   const id=me?'me':add?String(Date.now()):active
   const body=me?wx('我'):shell(add?'添加联系人':'聊天设置',add?'list':'room','','返回')
   body.innerHTML=`<label>昵称<input id="nickname" maxlength="24"></label><label>更换头像<input type="file" id="face" accept="image/*"></label>
-  ${!me?`<label>我的气泡颜色<input type="color" id="bubble" value="${get('bubble-'+id,'#a5e577')}"></label>`:''}
+  ${!me?`<label>我的气泡颜色<input type="color" id="bubble" value="${get('bubble-'+id,'#c9e1f5')}"></label>`:''}
   <button class="primary" id="save">保存</button>
   <button class="row" data-go="cards">字卡与随机拼接 ›</button>`
   $('nickname').value=me?myName():add?'':person().name
@@ -144,7 +161,7 @@ function room(){
   body.insertAdjacentHTML('afterend',`<div id="tools"></div><form><button type="button" id="emoji">☺</button><input id="msg" autocomplete="off" placeholder="发消息" maxlength="1500"><button class="link">发送</button></form>`)
   let quote=''
   function render(){
-    body.innerHTML=get(key,[]).map((m,i)=>`<div class="moment">${stamp(m.time)}</div><div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble" style="background:${m.me?get('bubble-'+id,'#a5e577'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||'<p>发一条消息，TA 会从字卡库随机抽取回复。</p>'
+    body.innerHTML=get(key,[]).map((m,i,all)=>`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble" style="background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||'<p>轻触下方输入框，给 TA 发第一条消息。</p>'
     body.scrollTop=body.scrollHeight
   }
   body.redraw=render
@@ -257,5 +274,4 @@ function logbook(){
   }
   update()
 }
-const features={theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}
-show('lock')
+const features={album:()=>album(),theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}
