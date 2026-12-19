@@ -139,6 +139,7 @@ function profile(){
   ${!me?`<label class="tint">我的气泡颜色<input type="color" id="bubble" value="${get('bubble-'+id,'#c9e1f5')}"></label>`:''}
   <button class="primary" id="save">保存</button>
   <button class="row" data-go="cards">字卡与随机拼接</button>`
+  const saveChat=me?null:configureChat(id)
   $('face').onchange=async e=>{
     const file=e.target.files[0],portrait=$('portrait')
     if(!file)return
@@ -163,7 +164,7 @@ function profile(){
       }catch{return toast('无法读取图片')}
     }
     if(me){if(save('myName',name))show('chat');return}
-    if(!save('bubble-'+id,color))return
+    if(!saveChat()||!save('bubble-'+id,color))return
     const friends=get('friends',[])
     if(add)friends.push({name,id})
     else if(id!=='main')friends.find(c=>c.id===id).name=name
@@ -173,17 +174,20 @@ function profile(){
 function room(){
   const id=active,key=thread()
   const body=shell(person().name,'chat','<button data-go="profile" aria-label="聊天设置">•••</button>','微信')
-  body.insertAdjacentHTML('afterend',`<div id="tools"></div><form><button type="button" id="emoji" aria-label="表情">${pen("smile")}</button><input id="msg" autocomplete="off" placeholder="发消息" maxlength="1500"><button class="link" aria-label="发送">${pen("up")}</button></form>`)
+  togetherHeader(id)
+  body.dataset.skin=get('style-'+id,'sea')
+  body.insertAdjacentHTML('afterend',`<div id="tools"></div><form><button type="button" id="more" aria-label="更多互动">${pen('plus')}</button><button type="button" id="emoji" aria-label="表情">${pen("smile")}</button><input id="msg" autocomplete="off" placeholder="发消息" maxlength="1500"><button class="link" aria-label="发送">${pen("up")}</button></form>`)
   const send=page.querySelector('form button.link')
   const ready=()=>send.disabled=!$('msg').value.trim()
   $('msg').oninput=ready
   ready()
   let quote=''
   function render(){
-    body.innerHTML=get(key,[]).map((m,i,all)=>`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
+    body.innerHTML=get(key,[]).map((m,i,all)=>m.notice?`<div class="moment notice">${esc(m.text)}</div>`:`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.ask?'<small>TA 的提问</small>':''}${m.quote?'<small>'+esc(m.quote)+'</small>':''}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
     body.scrollTop=body.scrollHeight
   }
   body.redraw=render
+  attachActions(id,body)
   render()
   body.onclick=e=>{
     const b=e.target.closest('.bubble')
@@ -222,12 +226,7 @@ function room(){
     if(!sticker)$('msg').value=''
     ready()
     render()
-    setTimeout(async()=>{
-      await loaded
-      if(!save(key,[...get(key,[]),{...response(sticker),time:Date.now()}]))return
-      if(view==='room'&&id===active)$('body').redraw()
-      if(view==='chat')$('search').oninput()
-    },700+Math.random()*1000)
+    scheduleResponse(id,sticker)
   }
 }
 function mail(){
@@ -325,4 +324,3 @@ function logbook(){
   update()
 }
 const features={album:()=>album(),theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}
-

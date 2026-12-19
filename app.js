@@ -79,6 +79,7 @@ page.onclick=e=>{
 const deck=()=>get('cards',['我在，慢慢说。','刚才也在想你。','今天有没有遇到开心的事？','好想隔着屏幕抱抱你。','今晚的月亮很好看，想和你一起看。','再陪我聊一会儿吧。'])
 function show(next){
   view=next
+  syncMusic()
   page.className=next
   $('screen').dataset.view=next
   page.scrollTop=0

@@ -172,3 +172,37 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:10px}
 .composeLine button:last-child{background:#5278a5;color:white;border-radius:16px;font-size:14px;padding:8px 12px}
 .choices .pack{margin-top:9px;padding:6px}
 @media(max-width:355px){.packHead{gap:2px}.packHead b{font-size:12px}.faces button{font-size:16px}}
+.room nav{grid-template-columns:46px minmax(0,1fr) 46px}
+.togetherTitle{display:flex;align-items:center;justify-content:center;gap:10px}
+.togetherTitle .avatar{width:35px;height:35px;border-radius:50%;border:2px solid #fff}
+.togetherTitle span:not(.avatar),#presence{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#presence{display:block;font-size:11px;font-weight:400;margin-top:2px}
+.room form #more{width:37px;height:37px;background:white;border-radius:50%;color:var(--blue);flex:none;display:grid;place-items:center}
+.room #tools{max-height:42dvh;overflow-y:auto;flex-shrink:0}
+#tools .actionsGrid{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:9px;padding:3px 8px}
+#tools .actionsGrid button{display:grid;gap:5px;justify-items:center;background:#ffffffc9;padding:10px;font-size:13px}
+#tools .actionsGrid svg{color:#547bae}
+#tools .actionsGrid button:first-child svg{color:#c47288}
+#tools .actionsGrid button:nth-child(5) svg{color:#9177ac}
+#tools .decision{display:flex;align-items:center;width:100%;gap:5px}
+#tools .decision input{flex:1;margin:0}
+#tools .dailyPane,#tools .listen{background:#fff;border-radius:20px;width:100%;padding:16px;overflow-wrap:anywhere}
+#tools .dayTop,#tools .dayMessage{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#tools .dayMessage{justify-content:flex-start;margin:14px 0;background:repeating-linear-gradient(transparent 0 27px,#afc8df57 27px 28px);line-height:28px}
+#tools #markDay{background:#e0edfc;padding-inline:16px}
+#tools .dailyPane details{padding:10px 0 0;font-size:13px}
+#tools .listen{text-align:center}
+#tools .listen small{display:block;margin:9px 0}
+#tools .listen button{background:#eff4fd;padding-inline:13px;margin:2px}
+#musicChip{position:absolute;top:calc(var(--top) + 12px);left:50%;translate:-50%;background:#0a101d;border-radius:22px;color:#b2defd;font-size:19px;width:90px;height:30px}
+.customChat{padding:14px 18px}
+.customChat summary{font-size:15px}
+.room #body[data-skin=soda]{background:repeating-linear-gradient(90deg,#bad2f232 0 11px,transparent 11px 22px),repeating-linear-gradient(#bad2f232 0 11px,transparent 11px 22px),#f4f8ff}
+.room #body[data-skin=petal]{background:radial-gradient(ellipse at 12px 8px,#edb8ca75 0 2px,transparent 3px) 0 0/35px 35px,linear-gradient(#fff8f9,#ffebf2)}
+.room #body:not([data-skin=sea]) .avatar{border-radius:50%;border:2px solid white}
+.room #body:not([data-skin=sea]) .bubble:not(.stickerBubble){border-radius:17px;border:2px solid #fff;box-shadow:0 3px 7px #49668820}
+.room #body:not([data-skin=sea]) .bubble:not(.stickerBubble):after{content:'✧';position:absolute;color:#6d91bf;right:-7px;top:-14px;font:22px Georgia;text-shadow:1px 1px white}
+.room #body[data-skin=petal] .bubble:not(.stickerBubble):after{content:'❀';color:#ce7798;font-size:18px}
+.room .notice{max-width:90%;text-align:center}
+@media(max-width:350px){.room form{padding-inline:6px}.room form #msg{padding-inline:9px}.togetherTitle{gap:4px}}
+@media(max-height:530px){.light #musicChip{display:none}}
