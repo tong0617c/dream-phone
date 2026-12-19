@@ -12,8 +12,8 @@ const art={
  settings:'<circle cx="30" cy="30" r="18" fill="#fff"/><circle cx="30" cy="30" r="21" stroke-width="5" stroke-dasharray="5 6"/><circle cx="30" cy="30" r="8"/>',
  wall:'<path fill="white" d="M14 44c-15 0-14-19-2-20 2-18 31-22 34 1 15-3 17 20-1 19Z"/><path d="M20 48l-2 5m14-5-2 5m14-5-2 5"/>'
 }
-function painted(k){
- return `<span class="icon ink ${k==="lock"?"padlock":k}"><svg viewBox="0 0 60 60" stroke="#395579" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">${art[k]}</svg></span>`
+function painted(k,color){
+ return `<span style="${color?'background:'+color:''}" class="icon ink ${k==="lock"?"padlock":k}"><svg viewBox="0 0 60 60" stroke="#395579" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">${art[k]}</svg></span>`
 }
 function desktop(){
  const d=new Date(),first=new Date(d.getFullYear(),d.getMonth(),1).getDay()
@@ -33,11 +33,11 @@ function desktop(){
 }
 function album(){
  const body=shell('照片与纪念日')
- body.innerHTML=`<img class="square" src="${get('snapshot','cats.png')}" alt="桌面照片">
- <label>更换桌面照片<input type="file" id="snap" accept="image/*"></label>
+ body.innerHTML=`<label class="photoPick"><img class="square" src="${get('snapshot','cats.png')}" alt="桌面照片">
+ <span>${pen("photo")} 更换桌面照片</span><input type="file" id="snap" accept="image/*"></label>
  <label>照片题字<input id="caption" maxlength="18"></label>
  <label>相识日期<input type="date" id="since" max="${dateKey()}" value="${get('since','')}"></label>
- <button class="primary" id="save">保存到桌面</button><button class="row" data-go="me">我的头像和昵称 ›</button><button class="row" id="other">TA 的头像和昵称 ›</button>`
+ <button class="primary" id="save">保存到桌面</button><button class="row" data-go="me">我的头像和昵称</button><button class="row" id="other">TA 的头像和昵称</button>`
  $('caption').value=get('caption','you & me ♡')
  on('other',()=>{active='main';show('profile')})
  let pic=get('snapshot','cats.png')

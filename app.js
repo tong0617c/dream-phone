@@ -101,7 +101,7 @@ function show(next){
   shell(icons[view][0])
   const body=$('body')
   if(view==='settings'){
-    body.innerHTML=`<label for="name">TA 的名字</label><input id="name" maxlength="24" value=""><label for="pin">新密码（留空保留原密码）</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="四位数字"><button class="primary" id="save">保存</button><button class="row" id="full">浏览器全屏</button><button class="row" data-go="theme">应用颜色与图标 ›</button><button class="row" data-go="wall">更换壁纸 ›</button><button class="row" data-go="lock">立即锁屏</button><p>数据只保存在此浏览器。密码仅用于锁屏，没有加密功能，请勿使用真实手机密码。</p>`
+    body.innerHTML=`<label for="name">TA 的名字</label><input id="name" maxlength="24" value=""><label for="pin">新密码（留空保留原密码）</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="四位数字"><button class="primary" id="save">保存</button><button class="row" id="full">浏览器全屏</button><button class="row" data-go="theme">${painted("theme")}应用颜色与图标</button><button class="row" data-go="wall">${painted("wall")}更换壁纸</button><button class="row" data-go="lock">${painted("lock")}立即锁屏</button><p>数据只保存在此浏览器。密码仅用于锁屏，没有加密功能，请勿使用真实手机密码。</p>`
     const full=$('full')
     if(!document.fullscreenEnabled)full.remove()
     else {
@@ -145,7 +145,7 @@ function show(next){
       }catch{toast('无法读取图片，请换一张')}
     }
   }else{
-    body.innerHTML='<p>写下想留给自己的话。</p><textarea id="edit"></textarea><button id="save" class="primary">保存</button>'
+    body.innerHTML=`<div class="notepaper"><div>${pen('write')} ${dateKey().replaceAll('-',' . ')}</div><textarea id="edit" placeholder="写下想留给自己的话…"></textarea></div><button id="save" class="primary">保存备忘录</button>`
     $('edit').value=get('notes','')
     $('save').onclick=()=>{if(save('notes',$('edit').value))show('home')}
   }

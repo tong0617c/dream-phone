@@ -1,5 +1,5 @@
 function shell(title,back='home',right='',label='桌面'){
-  page.innerHTML=`<section><nav><button data-go="${back}">‹ ${label}</button><b>${esc(title)}</b>${right}</nav><div id="body" class="content"></div></section>`
+  page.innerHTML=`<section><nav><button aria-label="返回${label}" data-go="${back}">${pen("back")}</button><b>${esc(title)}</b>${right}</nav><div id="body" class="content"></div></section>`
   return $('body')
 }
 const on=(id,fn)=>$(id).onclick=fn
@@ -9,7 +9,9 @@ const options=(values,current)=>values.map(([id,label])=>`<option value="${id}" 
 const apps=['album','chat','mail','money','health','cards','notes','wall','theme','list','settings','lock']
 function tile(k,v){
   if(!v.photo&&!v.glyph&&!v.color)return painted(k)
-  return `<span class="icon" style="background:${v.color||icons[k][1]}">${v.photo?`<img src="${v.photo}" alt="">`:svg(v.glyph||k)}</span>`
+  if(v.photo)return `<span class="icon"><img src="${v.photo}" alt=""></span>`
+  if(v.drawn)return painted(v.glyph||k,v.color)
+  return `<span class="icon" style="background:${v.color||icons[k][1]}">${svg(v.glyph||k)}</span>`
 }
 async function thumbnail(file,size=160){
   const img=await createImageBitmap(file)
@@ -24,16 +26,22 @@ function theme(k='chat'){
   const body=shell('应用外观')
   const v=get('icon-'+k,{})
   const items=apps.map(id=>[id,icons[id][0]])
-  body.innerHTML=`<button class="row" data-go="album">照片与纪念日 ›</button><div id="sample"></div><label>选择应用<select id="target">${options(items,k)}</select></label>
-  <label>图标底色<input id="color" type="color" value="${v.color||icons[k][1]}"></label>
-  <label>图标图案<select id="glyph">${options(items,v.glyph||k)}</select></label>
-  <label>或者上传整张图标<input id="file" type="file" accept="image/*"></label>
+  body.innerHTML=`<div id="sample"></div><label>选择应用<select id="target">${options(items,k)}</select></label>
+  <label class="tint">自选底色<input id="color" type="color" value="${v.color||icons[k][1]}"></label>
+  <div id="palette">${["#81a4c9","#9dc6cb","#b1afcf","#df9ca9","#e2b98a","#98b3a1","#53667c"].map(c=>`<button aria-label="选用底色${c}" style="background:${c}" data-color="${c}"></button>`).join("")}</div><div id="glyph">${items.map(([id,name])=>`<button aria-label="图案·${name}" data-symbol="${id}">${painted(id)}</button>`).join('')}</div>
+  <label class="upload">${pen("photo")} 从相册选择图标<input id="file" type="file" accept="image/*"></label>
   <button class="primary" id="save">保存到桌面</button><button class="link" id="reset">恢复此应用默认外观</button>`
-  const preview=()=>$('sample').innerHTML=tile(k,v)
+  $('sample').style.backgroundImage=wallpapers[get('wall',0)]||wallpapers[0]
+  const preview=()=>{
+    $('sample').innerHTML=tile(k,v)
+    for(const b of $('glyph').children)b.setAttribute('aria-pressed',!v.photo&&(v.glyph||k)===b.dataset.symbol)
+    for(const b of $('palette').children)b.setAttribute('aria-pressed',!v.photo&&v.color===b.dataset.color)
+  }
   preview()
   $('target').onchange=e=>theme(e.target.value)
-  $('color').oninput=()=>{v.color=$('color').value;v.photo='';preview()}
-  $('glyph').onchange=()=>{v.glyph=$('glyph').value;v.photo='';preview()}
+  $('color').oninput=()=>{v.drawn=true;v.color=$('color').value;v.photo='';preview()}
+  $('palette').onclick=e=>{if(e.target.dataset.color){$('color').value=e.target.dataset.color;$('color').oninput()}}
+  $('glyph').onclick=e=>{const b=e.target.closest('button');if(b){v.drawn=true;v.glyph=b.dataset.symbol;v.photo='';preview()}}
   $('file').onchange=async e=>{
     if(!e.target.files.length)return
     const btn=$('save')
@@ -60,7 +68,7 @@ function cards(){
   body.innerHTML=`<div class="spread">${[1,2,3].map(i=>'<button class="paper" aria-label="抽第'+i+'张"><span>✧</span>♡<span>✧</span></button>').join('')}</div>
   <p id="result">选一张，看看 TA 想说什么</p>
   <div class="cardhead"><b>我的字卡</b><small>${deck().filter(x=>!x.startsWith('#')).length} 张启用中</small></div>
-  <p>每行一张，行首加 # 暂停使用。微信和信箱共用这个卡库。</p><textarea id="edit"></textarea>
+  <p>每行一张，行首加 # 暂停使用。</p><textarea id="edit"></textarea>
   <div class="line">随机拼接<select id="min">${options(nums,min)}</select>至<select id="max">${options(nums,max)}</select>张</div>
   <button class="primary" id="save">保存</button>`
   $('edit').value=deck().join('\n')
@@ -97,14 +105,14 @@ function avatar(id){
   return `<span class="avatar ${id==='me'?'self':''}">${photo?`<img src="${photo}" alt="">`:esc(Array.from(name)[0])}</span>`
 }
 function wx(title){
-  const body=shell(title,'home','<button data-go="add">＋ 添加</button>')
+  const body=shell(title,'home','<button data-go="add" aria-label="添加联系人">'+pen("plus")+'</button>')
   body.insertAdjacentHTML('afterend',`<footer>${[['chat','微信'],['list','通讯录'],['feed','朋友圈'],['me','我']].map(([k,t],i)=>`<button class="${view===k?'active':''}" data-go="${k}">${svg(['chat','list','wall','health'][i])}${t}</button>`).join('')}</footer>`)
   return body
 }
 function chats(){
   const list=view==='list'
   const body=wx(list?'通讯录':'微信')
-  body.innerHTML='<input type="search" id="search" placeholder="搜索联系人或聊天记录"><div id="threads"></div>'
+  body.innerHTML=`<label class="searchbox">${pen('search')}<input type="search" id="search" placeholder="搜索联系人或聊天记录"></label><div id="threads"></div>`
   function update(){
     const q=$('search').value.trim()
     const items=contacts().map(c=>{
@@ -127,10 +135,15 @@ function profile(){
   const me=view==='me',add=view==='add'
   const id=me?'me':add?String(Date.now()):active
   const body=me?wx('我'):shell(add?'添加联系人':'聊天设置',add?'list':'room','','返回')
-  body.innerHTML=`<label>昵称<input id="nickname" maxlength="24"></label><label>更换头像<input type="file" id="face" accept="image/*"></label>
-  ${!me?`<label>我的气泡颜色<input type="color" id="bubble" value="${get('bubble-'+id,'#c9e1f5')}"></label>`:''}
+  body.innerHTML=`<label class="photoPick"><span id="portrait">${add?painted("list"):avatar(id)}</span><span>${pen("photo")} 更换头像</span><input type="file" id="face" accept="image/*"></label><label>昵称<input id="nickname" maxlength="24" placeholder="输入昵称"></label>
+  ${!me?`<label class="tint">我的气泡颜色<input type="color" id="bubble" value="${get('bubble-'+id,'#c9e1f5')}"></label>`:''}
   <button class="primary" id="save">保存</button>
-  <button class="row" data-go="cards">字卡与随机拼接 ›</button>`
+  <button class="row" data-go="cards">字卡与随机拼接</button>`
+  $('face').onchange=async e=>{
+    const file=e.target.files[0],portrait=$('portrait')
+    if(!file)return
+    try{portrait.innerHTML='<img class="avatar" src="'+await thumbnail(file)+'" alt="新头像">'}catch{toast('无法读取头像')}
+  }
   $('nickname').value=me?myName():add?'':person().name
   if(me){
     const fav=contacts().flatMap(c=>get(thread(c.id),[]).filter(m=>m.star).map(m=>`<div class="row"><div>${esc(m.text)}<small>${esc(c.name)} · ${stamp(m.time)}</small></div></div>`))
@@ -157,11 +170,15 @@ function profile(){
 }
 function room(){
   const id=active,key=thread()
-  const body=shell(person().name,'chat','<button data-go="profile">设置</button>','微信')
-  body.insertAdjacentHTML('afterend',`<div id="tools"></div><form><button type="button" id="emoji">☺</button><input id="msg" autocomplete="off" placeholder="发消息" maxlength="1500"><button class="link">发送</button></form>`)
+  const body=shell(person().name,'chat','<button data-go="profile" aria-label="聊天设置">•••</button>','微信')
+  body.insertAdjacentHTML('afterend',`<div id="tools"></div><form><button type="button" id="emoji" aria-label="表情">${pen("smile")}</button><input id="msg" autocomplete="off" placeholder="发消息" maxlength="1500"><button class="link" aria-label="发送">${pen("up")}</button></form>`)
+  const send=page.querySelector('form button.link')
+  const ready=()=>send.disabled=!$('msg').value.trim()
+  $('msg').oninput=ready
+  ready()
   let quote=''
   function render(){
-    body.innerHTML=get(key,[]).map((m,i,all)=>`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble" style="background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||'<p>轻触下方输入框，给 TA 发第一条消息。</p>'
+    body.innerHTML=get(key,[]).map((m,i,all)=>`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
     body.scrollTop=body.scrollHeight
   }
   body.redraw=render
@@ -190,7 +207,7 @@ function room(){
   }
   on('emoji',()=>{
     $('tools').innerHTML=Array.from('🥰🌸🤍😭🥺✨☺💌').map(x=>'<button>'+x+'</button>').join('')
-    for(const b of $('tools').children)b.onclick=()=>{$('msg').value+=b.textContent;$('tools').replaceChildren()}
+    for(const b of $('tools').children)b.onclick=()=>{$('msg').value+=b.textContent;ready();$('tools').replaceChildren()}
   })
   page.querySelector('form').onsubmit=e=>{
     e.preventDefault()
@@ -199,6 +216,7 @@ function room(){
     quote=''
     $('tools').replaceChildren()
     $('msg').value=''
+    ready()
     render()
     setTimeout(()=>{
       if(!save(key,[...get(key,[]),{text:draw(),time:Date.now()}]))return
@@ -210,7 +228,7 @@ function room(){
 function feed(){
   const body=wx('朋友圈')
   const posts=get('posts',[])
-  body.innerHTML=`<textarea id="post" placeholder="这一刻的想法…"></textarea><button class="primary" id="send">发表</button>`+
+  body.innerHTML=`<div class="cover">${avatar("me")}<b>${esc(myName())}</b></div><textarea id="post" placeholder="这一刻的想法…"></textarea><button class="primary" id="send">发表</button>`+
     posts.map((p,i)=>`<div class="row">${avatar('me')}<div>${esc(myName())}<p>${esc(p.text)}</p><small>${stamp(p.time)}</small></div><button data-like="${i}">${p.like?'♥':'♡'}</button></div>`).join('')
   on('send',()=>{
     const text=$('post').value.trim()
@@ -225,11 +243,11 @@ function feed(){
 function mail(){
   const body=shell('信箱')
   const letters=get('letters',[])
-  body.innerHTML=`<details ${letters.length?'':'open'}><summary>写一封信</summary>
-  <label>收信人<select id="to">${options(contacts().map(c=>[c.id,c.name]),active)}</select></label>
+  body.innerHTML=`<details class="stationery" ${letters.length?'':'open'}><summary>${pen("write")} 写一封信</summary><div class="postage"><span>${dateKey().replaceAll("-"," . ")}</span><img src="sea.png" alt=""></div>
+  <label class="recipient">收信人<select id="to">${options(contacts().map(c=>[c.id,c.name]),active)}</select></label>
   <input id="subject" placeholder="主题" maxlength="64"><textarea id="letter" placeholder="想说的话…"></textarea>
-  <button class="primary" id="send">寄出并抽取回信</button></details><p>信件和字卡回信仅保存在本机。</p>`+
-  letters.map(l=>`<details><summary>${esc(l.subject)}<small>${esc(l.name)} · ${stamp(l.time)}</small></summary><p>${esc(l.text)}</p><b>回信</b><p>${esc(l.reply)}</p></details>`).join('')
+  <button class="primary" id="send">${pen("send")} 寄出这封信</button></details><h3>往来信件 · ${letters.length}</h3>${letters.length?"":`<div class="empty">${pen("mail")}寄出后，字卡回信会留在这里</div>`}`+
+  letters.map(l=>`<details class="letter"><summary>${pen("mail")}<span>${esc(l.subject)}<small>${esc(l.name)} · ${stamp(l.time)}</small></span></summary><p>${esc(l.text)}</p><b>回信</b><p>${esc(l.reply)}</p></details>`).join('')
   on('send',()=>{
     const text=$('letter').value.trim()
     if(!text)return toast('请写下信件内容')
@@ -245,33 +263,75 @@ function logbook(){
   const money=view==='money',key=view
   const body=shell(icons[key][0])
   const rows=get(key,[])
-  const units=money?['支出','收入']:['饮水 (ml)','睡眠 (小时)','步数','体重 (kg)','运动 (分钟)']
-  body.innerHTML=`<label>日期<input type="date" id="day" value="${dateKey()}"></label>
-  <div id="totals"></div><div class="line"><select id="type">${options(units.map((x,i)=>[i,x]),0)}</select>
-  <input type="number" id="value" min="0" step=".01" placeholder="${money?'金额 (¥)':'数值'}"></div>
-  <input id="memo" placeholder="${money?'分类或备注，如餐饮':'备注（选填）'}" maxlength="100">
-  <button class="primary" id="add">${money?'记一笔':'添加记录'}</button><div id="history"></div>`
+  const names=money?['支出','收入']:['饮水','睡眠','步数','体重','运动']
+  const iconsByType=money?['out','in']:['water','moon','step','weight','run']
+  const unit=money?['元','元']:['ml','小时','步','kg','分钟']
+  const quick=money?[['餐饮','交通','购物','娱乐','日用'],['工资','红包','奖金','其他']]:[[150,250,500],[6,7,8],[3000,5000,8000],[],[15,30,60]]
+  let type=0
+  body.innerHTML=`<div class="datepick"><input aria-label="记录日期" type="date" id="day" value="${dateKey()}"></div>
+  <div id="totals"></div>
+  <div class="entry">
+  <div id="switch">${names.map((n,i)=>`<button data-kind="${i}">${pen(iconsByType[i])}${n}</button>`).join('')}</div>
+  <label class="amount"><input type="number" inputmode="decimal" id="value" min="0" step=".01" placeholder="0.00" aria-label="记录数值"><span id="unit"></span></label>
+  <div id="quick"></div>
+  <input id="memo" placeholder="${money?'分类或备注':'备注（选填）'}" maxlength="100">
+  <button class="primary" id="add"></button></div><div id="history"></div>`
   const fmt=n=>money?'¥'+(n/100).toFixed(2):String(n/100)
+  function choose(i){
+    type=i
+    Array.from($('switch').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+    $('unit').textContent=unit[i]
+    $('value').placeholder=money?'0.00':'0'
+    $('value').value=''
+    if(money&&quick.flat().includes($('memo').value))$('memo').value=''
+    $('quick').innerHTML=quick[i].map(t=>`<button>${t}</button>`).join('')
+    $('add').innerHTML=pen('plus')+(money?'记一笔'+names[i]:'记录'+names[i])
+  }
+  $('switch').onclick=e=>{
+    const b=e.target.closest('button')
+    if(b&&type!==+b.dataset.kind)choose(+b.dataset.kind)
+  }
+  $('quick').onclick=e=>{
+    if(e.target.tagName==='BUTTON'){
+      $(money?'memo':'value').value=e.target.textContent
+      for(const b of $('quick').children)b.classList.toggle('picked',b===e.target)
+    }
+  }
+  const resetQuick=()=>Array.from($('quick').children).forEach(b=>b.classList.remove('picked'))
+  $(money?'memo':'value').oninput=resetQuick
   function update(){
     const date=$('day').value
     const recent=rows.filter(r=>money?r.date.slice(0,7)===date.slice(0,7):r.date===date)
     const sum=t=>recent.reduce((s,r)=>s+(r.type===t?r.n:0),0)
-    $('totals').innerHTML=money?`<p>当月收入 ${fmt(sum(1))}　支出 ${fmt(sum(0))}　结余 ${fmt(sum(1)-sum(0))}</p>`:`<p>当日饮水 ${fmt(sum(0))} ml　睡眠 ${fmt(sum(1))} 小时　步数 ${fmt(sum(2))}</p>`
-    $('history').innerHTML='<h3>全部记录</h3>'+ (rows.map((r,i)=>`<div class="row"><div>${units[r.type]}　${fmt(r.n)}<small>${r.date}　${esc(r.memo)}</small></div><button data-delete="${i}">删除</button></div>`).join('')||'<p>还没有记录</p>')
+    $('totals').innerHTML=money?`<div class="balance"><small>本月结余</small><strong>${fmt(sum(1)-sum(0))}</strong><div>收入　${fmt(sum(1))}　 /　支出　${fmt(sum(0))}</div></div>`:
+      [0,1,2].map(i=>`<button data-stat="${i}">${pen(iconsByType[i])}${names[i]}<strong>${fmt(sum(i))}</strong><small>${unit[i]}</small></button>`).join('')
+    $('history').innerHTML='<h3>全部记录</h3>'+ (rows.map((r,i)=>`<div class="row">${pen(iconsByType[r.type])}<div>${names[r.type]}　${fmt(r.n)} ${money?'':unit[r.type]}<small>${r.date}　${esc(r.memo)}</small></div><button aria-label="删除记录" data-delete="${i}">${pen('trash')}</button></div>`).join('')||`<div class="empty">${pen(money?'wallet':'heart')}${money?'记下你的第一笔收支':'还没有健康记录'}</div>`)
+  }
+  $('totals').onclick=e=>{
+    const b=e.target.closest('[data-stat]')
+    if(b)choose(+b.dataset.stat)
   }
   $('day').onchange=update
   on('add',()=>{
-    const date=$('day').value,type=+$('type').value,n=Math.round(+$('value').value*100)
-    if(!date||n<=0||!Number.isSafeInteger(n)||!$('value').validity.valid||(!money&&type===2&&n%100))return toast('请填写有效日期和正数，步数为整数')
+    const date=$('day').value,n=Math.round(+$('value').value*100)
+    if(!date||n<=0||!Number.isSafeInteger(n)||!$('value').validity.valid)return toast('请填写日期和大于零的数值')
+    if(!money&&type===2&&n%100)return toast('步数需为整数')
     const next=[{date,type,n,memo:$('memo').value.trim()},...rows]
-    if(save(key,next)){rows.unshift(next[0]);$('value').value=$('memo').value='';update()}
+    if(save(key,next)){
+      rows.unshift(next[0])
+      $('value').value=$('memo').value=''
+      resetQuick()
+      update()
+      toast('已记录'+names[type])
+    }
   })
   $('history').onclick=e=>{
-    const index=e.target.dataset.delete
+    const index=e.target.closest('button')?.dataset.delete
     if(index!==undefined&&confirm('删除这条记录？')){
       if(save(key,rows.filter((_,i)=>i!==+index))){rows.splice(+index,1);update()}
     }
   }
+  choose(0)
   update()
 }
 const features={album:()=>album(),theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}
