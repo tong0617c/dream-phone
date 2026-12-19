@@ -13,12 +13,6 @@ function toast(t){
   timer=setTimeout(()=>$('toast').textContent='',2300)
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function fit(){
-  const mobile=innerWidth<500
-  document.documentElement.style.setProperty('--scale',Math.min((innerWidth-(mobile?4:40))/402,(innerHeight-(mobile?6:46))/856,1.14))
-}
-fit()
-window.onresize=fit
 function tick(){
   const d=new Date()
   $('clock').textContent=d.toTimeString().slice(0,5)
@@ -43,16 +37,19 @@ paint()
 let view='',digits='',busy=false
 const icons={
   lock:['锁屏','#575a50','<rect x="5" y="10" width="14" height="12" rx="3" fill="white" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
-  chat:['消息','#818775','<path fill="white" stroke="none" d="M6 19Q1 16 1 11C1 0 23 0 23 11q0 10-14 9l-6 2z"/>'],
+  chat:['微信','#789271','<path d="M12 16H8l-4 2 1-4C-3 6 10-2 16 6l1 2"/><path d="M20 19l1 3-4-2c-10 1-10-12 0-11 7 0 8 7 3 10Z"/><path d="M6 8h.1M11 8h.1m3 5h.1m4 0h.1"/>'],
+  mail:['信箱','#ab8c76','<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>'],
+  money:['记账','#c1a06b','<rect x="2" y="6" width="20" height="15" rx="3"/><path d="M3 7l14-5v4m5 5h-6v5h6"/>'],
+  theme:['外观','#948599','<path d="M11 22a10 10 0 1 1 11-11c0 8-11 0-9 7 1 3 0 4-2 4Z"/><circle cx="7" cy="10" r="1"/><circle cx="11" cy="6" r="1"/><circle cx="17" cy="9" r="1"/>'],
   list:['通讯录','#b3a18e','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/>'],
   cards:['字卡库','#999f89','<rect x="7" y="3" width="13" height="17" rx="2" transform="rotate(10 14 12)"/><path d="M4 6L2 20l10 2m-2-12h7m-7 4h4"/>'],
   wall:['壁纸','#737e72','<rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-5 3 3 5-6 5 6"/>'],
   settings:['设置','#99968c','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 2"/>'],
   notes:['备忘录','#c8ad83','<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/>'],
-  room:['传讯','#bb8d7d','<path fill="white" stroke="none" d="M12 21C-9 7 7-2 12 6c5-8 21 1 0 15"/>']
+  health:['健康','#bb8d7d','<path fill="white" stroke="none" d="M12 21C-9 7 7-2 12 6c5-8 21 1 0 15"/>']
 }
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k][2]}</svg>`
-const icon=k=>`<span class="icon" style="background:${icons[k][1]}">${svg(k)}</span>`
+const icon=k=>tile(k,get('icon-'+k,{}))
 const app=(k,label=true)=>`<button aria-label="${icons[k][0]}" data-go="${k}">${icon(k)}${label?icons[k][0]:''}</button>`
 function key(k){
   if(view!=='lock'||busy)return
@@ -83,14 +80,10 @@ page.onclick=e=>{
   if(k)key(k)
   if(bg&&save('wall',+bg)){paint();show('home')}
 }
-const messages=get('messages',[])
 const deck=()=>get('cards',['我在，慢慢说。','刚才也在想你。','今天有没有遇到开心的事？','好想隔着屏幕抱抱你。','今晚的月亮很好看，想和你一起看。','再陪我聊一会儿吧。'])
-function renderChat(){
-  $('body').innerHTML=messages.map(m=>`<div class="bubble ${m.me?'mine':''}">${esc(m.text)}</div>`).join('')||'<p>发一条消息，TA 会从字卡库随机抽取一句回复。</p>'
-  $('body').scrollTop=$('body').scrollHeight
-}
 function show(next){
   view=next
+  page.scrollTop=0
   toast('')
   $('screen').className=['home','lock'].includes(view)?'':'light'
   if(view==='lock'){
@@ -103,36 +96,28 @@ function show(next){
   }
   if(view==='home'){
     page.innerHTML=`<section><div class="widget"><b id="time"></b><span id="date"></span><div id="week"></div></div>
-    <div class="grid">${['room','cards','notes','wall'].map(k=>app(k)).join('')}</div>
-    <div class="dock">${['chat','list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
+    <div class="grid">${['chat','mail','money','health','cards','notes','wall','theme'].map(k=>app(k)).join('')}</div>
+    <div class="dock">${['list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
     return tick()
   }
-  const name=esc(get('name','心上人'))
-  page.innerHTML=`<section><nav><button data-go="${view==='room'?'chat':'home'}">‹ ${view==='room'?'消息':'桌面'}</button><b>${view==='room'?name:icons[view][0]}</b>${view==='room'?'<button data-go="settings">设置</button>':''}</nav><div id="body" class="content"></div></section>`
+  if(features[view])return features[view]()
+  shell(icons[view][0])
   const body=$('body')
-  if(view==='chat'||view==='list'){
-    body.innerHTML=`<button class="row" data-go="room">${icon('room')}<div>${name}<small>${view==='chat'?esc(messages.at(-1)?.text||'轻触开始传讯'):'发消息'}</small></div>›</button><button class="link" data-go="settings">编辑联系人</button>`
-  }else if(view==='room'){
-    renderChat()
-    body.insertAdjacentHTML('afterend','<form><input id="msg" placeholder="说点什么…" autocomplete="off" maxlength="1500"><button class="link">发送</button></form>')
-    page.querySelector('form').onsubmit=e=>{
-      e.preventDefault()
-      const text=$('msg').value.trim()
-      if(!text)return
-      messages.push({text,me:true})
-      save('messages',messages)
-      $('msg').value=''
-      renderChat()
-      setTimeout(()=>{
-        const cards=deck()
-        messages.push({text:cards[Math.floor(Math.random()*cards.length)]})
-        save('messages',messages)
-        if(view==='room')renderChat()
-        if(view==='chat')show(view)
-      },900)
+  if(view==='settings'){
+    body.innerHTML=`<label for="name">TA 的名字</label><input id="name" maxlength="24" value=""><label for="pin">新密码（留空保留原密码）</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="四位数字"><button class="primary" id="save">保存</button><button class="row" id="full">浏览器全屏</button><button class="row" data-go="theme">应用颜色与图标 ›</button><button class="row" data-go="wall">更换壁纸 ›</button><button class="row" data-go="lock">立即锁屏</button><p>数据只保存在此浏览器。密码仅用于锁屏，没有加密功能，请勿使用真实手机密码。</p>`
+    const full=$('full')
+    if(!document.fullscreenEnabled)full.remove()
+    else {
+      const update=()=>full.textContent=document.fullscreenElement?'退出浏览器全屏':'进入浏览器全屏'
+      update()
+      document.onfullscreenchange=update
+      full.onclick=async()=>{
+        try{
+          if(document.fullscreenElement)await document.exitFullscreen()
+          else await document.documentElement.requestFullscreen()
+        }catch{toast('当前浏览器无法切换全屏')}
+      }
     }
-  }else if(view==='settings'){
-    body.innerHTML=`<label for="name">TA 的名字</label><input id="name" maxlength="24" value=""><label for="pin">新密码（留空保留原密码）</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="四位数字"><button class="primary" id="save">保存</button><button class="row" data-go="wall">更换壁纸 ›</button><button class="row" data-go="lock">立即锁屏</button><p>数据只保存在此浏览器。密码仅用于锁屏，没有加密功能，请勿使用真实手机密码。</p>`
     $('name').value=get('name','心上人')
     $('save').onclick=()=>{
       const pin=$('pin').value
@@ -163,16 +148,9 @@ function show(next){
       }catch{toast('无法读取图片，请换一张')}
     }
   }else{
-    const cards=view==='cards'
-    body.innerHTML=`<p>${cards?'每行一句，传讯时会随机抽取一行。':'写下想留给自己的话。'}</p><textarea id="edit"></textarea><button id="save" class="primary">保存</button>`
-    $('edit').value=cards?deck().join('\n'):get('notes','')
-    $('save').onclick=()=>{
-      const v=$('edit').value
-      const rows=v.split('\n').map(x=>x.trim()).filter(Boolean)
-      if(cards&&!rows.length)return toast('至少保留一句字卡')
-      if(save(view,cards?rows:v))show('home')
-    }
+    body.innerHTML='<p>写下想留给自己的话。</p><textarea id="edit"></textarea><button id="save" class="primary">保存</button>'
+    $('edit').value=get('notes','')
+    $('save').onclick=()=>{if(save('notes',$('edit').value))show('home')}
   }
 }
-show('lock')
 
