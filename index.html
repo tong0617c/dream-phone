@@ -5,8 +5,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>星寄 · 字卡传讯</title>
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="inside.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="inside.css?v=7">
+<link rel="stylesheet" href="radio.css?v=7">
 <main>
 <div id="phone">
 <div id="screen">
@@ -15,13 +16,51 @@
 <header><strong id="clock"></strong><i></i><svg viewBox="0 0 76 16" fill="currentColor"><path d="M1 14V9h3v5zm5 0V7h3v7zm5 0V4h3v10zm5 0V1h3v13zM24 5Q33 -3 42 5l-2 2Q33 1 26 7zm3 4q6-6 12 0l-2 2q-4-4-8 0zm4 3q2-2 4 0l-2 3z"/><rect x="48" y="2" width="24" height="12" rx="3.5" fill="none" stroke="currentColor"/><rect x="50" y="4" width="20" height="8" rx="2"/><path d="M74 6q4 2 0 4"/></svg></header>
 <button id="bar" aria-label="返回主屏幕"></button>
 <button hidden id="musicChip" aria-label="一起听控制"></button>
+<div id="miniPlayer" hidden>
+ <button id="dragDisc" aria-label="拖动播放器或打开一起听"><img src="cats.png" draggable="false" alt=""></button>
+ <span id="miniText"></span>
+ <button id="miniPlay" aria-label="播放或暂停"></button><button id="miniNext" aria-label="下一首"></button><button id="miniClose" aria-label="收起">×</button>
+</div>
 <div id="toast" role="status"></div>
 </div></div>
 </main>
-<script src="ui.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="stickers.js?v=6"></script>
-<script src="features.js?v=6"></script>
-<script src="together.js?v=6"></script>
-<script src="summer.js?v=6"></script>
+<div id="musicParking" hidden>
+ <div id="musicDeck">
+  <div class="turntable">
+   <div id="listeningPair"></div>
+   <button id="vinyl" aria-label="查看同步歌词"><img id="sleeve" alt=""></button>
+   <button id="floatSong">悬浮</button><button id="showWords">歌词</button>
+   <div id="words" hidden></div>
+   <b id="songTitle">选一首喜欢的歌</b>
+   <small id="songArtist">导入本地歌曲，或到在线曲库点歌</small>
+   <div class="seekLine"><span id="elapsed">0:00</span><input aria-label="播放进度" type="range" id="seek" min="0" max="1000" value="0"><span id="lengthLabel">0:00</span></div>
+   <div class="transport">
+    <button id="loop" aria-label="切换播放模式"></button>
+    <button id="prev" aria-label="上一首"></button>
+    <button id="toggleSong" aria-label="播放"></button>
+    <button id="next" aria-label="下一首"></button>
+    <button id="love" aria-label="收藏歌曲"></button>
+   </div>
+  </div>
+  <div id="listen-room"></div>
+  <div class="radioTabs"><button data-pane="library">我的歌单</button><button data-pane="online">在线点歌</button><button data-pane="favorites">双人收藏</button></div>
+  <div id="library"><div id="musicList"></div></div>
+  <div id="online" hidden>
+   <form id="net-search"><input type="search" id="net-query" placeholder="歌曲 / 歌手" aria-label="搜索歌曲"><button>搜索</button><button type="button" id="net-chart">热歌榜</button></form>
+   <p id="net-status" role="status"></p><div id="net-results"></div>
+  </div>
+  <div id="favorites" hidden></div>
+  <input id="songFile" hidden type="file" accept="audio/*,.lrc" multiple>
+  <input id="lyricFile" hidden type="file" accept=".lrc,text/plain">
+ </div>
+</div>
+<script src="ui.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="stickers.js?v=7"></script>
+<script src="features.js?v=7"></script>
+<script src="together.js?v=7"></script>
+<script src="online-music.js?v=7"></script>
+<script src="listen-private.js?v=7"></script>
+<script src="radio.js?v=7"></script>
+<script src="summer.js?v=7"></script>
 </html>

@@ -8,3 +8,5 @@ check-ui.cjs
 ui-*.png
 sticker-test.cjs
 together-test.cjs
+radio-test.cjs
+radio-branches.cjs

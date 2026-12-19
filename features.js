@@ -147,8 +147,8 @@ function profile(){
   }
   $('nickname').value=me?myName():add?'':person().name
   if(me){
-    body.insertAdjacentHTML('beforeend','<button class="row" id="library">'+pen('smile')+'表情包库</button><div id="managePack"></div>')
-    on('library',()=>{picker($('managePack'),null,null,true);$('managePack').scrollIntoView({block:'nearest'})})
+    body.insertAdjacentHTML('beforeend','<button class="row" id="stickerLibrary">'+pen('smile')+'表情包库</button><div id="managePack"></div>')
+    on('stickerLibrary',()=>{picker($('managePack'),null,null,true);$('managePack').scrollIntoView({block:'nearest'})})
     const fav=contacts().flatMap(c=>get(thread(c.id),[]).filter(m=>m.star).map(m=>`<div class="row"><div>${m.sticker?picture(m.sticker):esc(m.text)}<small>${esc(c.name)} · ${stamp(m.time)}</small></div></div>`))
     body.insertAdjacentHTML('beforeend','<h3>我的收藏</h3>'+(fav.join('')||'<p>轻点聊天气泡即可收藏消息。</p>'))
   }
@@ -171,6 +171,7 @@ function profile(){
     if(id==='main'?save('name',name):save('friends',friends)){active=id;show('room')}
   })
 }
+const chatDrafts=new Map()
 function room(){
   const id=active,key=thread()
   const body=shell(person().name,'chat','<button data-go="profile" aria-label="聊天设置">•••</button>','微信')
@@ -179,17 +180,20 @@ function room(){
   body.insertAdjacentHTML('afterend',`<div id="tools"></div><form><button type="button" id="more" aria-label="更多互动">${pen('plus')}</button><button type="button" id="emoji" aria-label="表情">${pen("smile")}</button><input id="msg" autocomplete="off" placeholder="发消息" maxlength="1500"><button class="link" aria-label="发送">${pen("up")}</button></form>`)
   const send=page.querySelector('form button.link')
   const ready=()=>send.disabled=!$('msg').value.trim()
-  $('msg').oninput=ready
+  $('msg').value=chatDrafts.get(id)||''
+  $('msg').oninput=()=>{chatDrafts.set(id,$('msg').value);ready()}
   ready()
   let quote=''
   function render(){
-    body.innerHTML=get(key,[]).map((m,i,all)=>m.notice?`<div class="moment notice">${esc(m.text)}</div>`:`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.ask?'<small>TA 的提问</small>':''}${m.quote?'<small>'+esc(m.quote)+'</small>':''}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
+    body.innerHTML=get(key,[]).map((m,i,all)=>m.songId?sharedTrackCard(m,id):m.type==='listenInvite'?`<div class="pair ${m.me?'reverse':''}" data-invite="${m.listenKey}">${avatar(m.me?'me':id)}${MindListen.card(m,i)}</div>`:m.notice?`<div class="moment notice">${esc(m.text)}</div>`:`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.ask?'<small>TA 的提问</small>':''}${m.quote?'<small>'+esc(m.quote)+'</small>':''}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
     body.scrollTop=body.scrollHeight
   }
   body.redraw=render
   attachActions(id,body)
   render()
   body.onclick=e=>{
+    const shared=e.target.closest('[data-shared]')
+    if(shared)return listenShared(shared.dataset.shared,id)
     const b=e.target.closest('.bubble')
     if(!b)return
     const i=+b.dataset.index
@@ -223,7 +227,7 @@ function room(){
     if(!text||!save(key,[...get(key,[]),{text,sticker,me:true,time:Date.now(),quote}]))return
     quote=''
     $('tools').replaceChildren()
-    if(!sticker)$('msg').value=''
+    if(!sticker){$('msg').value='';chatDrafts.delete(id)}
     ready()
     render()
     scheduleResponse(id,sticker)
@@ -323,4 +327,4 @@ function logbook(){
   choose(0)
   update()
 }
-const features={album:()=>album(),theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}
+const features={radio:()=>openRadio(),album:()=>album(),theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}

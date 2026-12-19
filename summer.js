@@ -29,7 +29,9 @@ function desktop(){
  <button id="duo" data-go="album"><span>${avatar('me')}<i>♡</i>${avatar('main')}</span><strong>${caption}</strong><small>${since?since.replaceAll('-',' . '):'编辑纪念日'}</small></button>
  ${['notes','album','wall','theme'].map(k=>app(k)).join('')}
  </div>
+ <button id="radioShortcut" data-go="radio">${pen("music")}<span>一起听</span><i>♪</i></button>
  <div class="dock">${['chat','list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
+ syncMusic()
 }
 function album(){
  const body=shell('照片与纪念日')
@@ -62,5 +64,5 @@ page.addEventListener('touchend',e=>{
  if(view==='lock'&&!page.classList.contains('typing'))key('Backspace')
  else if(view!=='lock'&&start>innerHeight-35)show('home')
 })
+initRadio()
 show('lock')
-

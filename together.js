@@ -18,7 +18,7 @@ function togetherHeader(id){
 }
 function presence(id){
  if(view!=='room'||id!==active||!$('presence'))return
- $('presence').textContent=pending.get(id)?'对方正在输入…':tunes.id===id&&!audio.paused?'一起听歌中 ♫':'♡  '+get('motto-'+id,'和你在一起')
+ $('presence').textContent=pending.get(id)?'对方正在输入…':state.musicLibrary.listenRoom?.active===id&&!musicPlayer.paused?'一起听歌中 ♫':'♡  '+get('motto-'+id,'和你在一起')
 }
 function scheduleResponse(id,sticker=''){
  const key=thread(id)
@@ -31,6 +31,7 @@ function scheduleResponse(id,sticker=''){
   if(!save(key,[...get(key,[]),{...response(sticker),time:Date.now()}]))return
   if(view==='room'&&id===active)$('body').redraw()
   if(view==='chat')$('search').oninput()
+  MindListen.offer(id)
  },700+Math.random()*1000)
 }
 function configureChat(id){
@@ -113,7 +114,7 @@ function attachActions(id,body){
   ['ask','TA 提问','write',ask],
   ['daily','今日字卡','day',()=>dailyCard(id,host)],
   ['pick','帮我选','dice',decide],
-  ['tunes','一起听','music',()=>musicPanel(id,host,add)],
+  ['tunes','一起听','music',()=>{host.replaceChildren();MindListen.open(id)}],
   ['letter','写信','mail',()=>{show('mail');page.querySelector('.stationery').open=true}]
  ]
  on('more',()=>{
@@ -125,60 +126,4 @@ function attachActions(id,body){
 }
 lines.dice='M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M7 7h.2m4.8 5h.2m4.8 5h.2M17 7h.2M7 17h.2'
 lines.music='M10 18V6l11-3v13M10 18a4 3 0 1 1-8 0 4 3 0 1 1 8 0M21 16a4 3 0 1 1-8 0 4 3 0 1 1 8 0M10 10l11-3'
-const audio=new Audio()
-const tunes={id:null,url:'',name:'',seconds:0}
-function syncMusic(){
- const chip=$('musicChip')
- chip.hidden=!tunes.url||view==='lock'
- chip.textContent=audio.paused?'Ⅱ':'♫'
- chip.title=tunes.name
- presence(tunes.id)
- if($('toggleSong'))$('toggleSong').textContent=audio.paused?'播放':'暂停'
-}
-audio.onplay=audio.onpause=audio.onended=syncMusic
-audio.onerror=()=>toast('无法播放这首歌，请换一个音频文件')
-function playTune(){
- audio.play().catch(()=>toast('未能播放，请重新选择音频'))
-}
-setInterval(()=>{
- if(!audio.paused)tunes.seconds++
- if($('listenTime'))$('listenTime').textContent=Math.floor(tunes.seconds/60)+'分'+tunes.seconds%60+'秒'
-},1000)
-function musicPanel(id,host,add){
- const current=tunes.id===id
- host.innerHTML=`<div class="listen">
- <label class="upload">${pen('music')} ${current?'换一首':'从本机选择歌曲'}<input id="songFile" type="file" accept="audio/*"></label>
- ${current?`<b>${esc(tunes.name)}</b><small>一起听了 <span id="listenTime">${tunes.seconds}秒</span></small><div><button id="toggleSong">播放</button><button id="shareSong">分享歌名</button><button id="endSong">结束</button></div>`:'<small>在这台小手机里模拟一起听，音频仅在本机播放。</small>'}</div>`
- $('songFile').onchange=e=>{
-  const file=e.target.files[0]
-  if(!file)return
-  audio.pause()
-  if(tunes.url)URL.revokeObjectURL(tunes.url)
-  Object.assign(tunes,{id,url:URL.createObjectURL(file),name:file.name.replace(/\.[^.]+$/,''),seconds:0})
-  audio.src=tunes.url
-  musicPanel(id,host,add)
-  playTune()
- }
- if(!current)return
- syncMusic()
- on('toggleSong',()=>audio.paused?playTune():audio.pause())
- on('shareSong',()=>{if(add({text:'♫  一起听《'+tunes.name+'》',me:true}))scheduleResponse(id)})
- on('endSong',()=>{
-  audio.pause()
-  audio.removeAttribute('src')
-  audio.load()
-  URL.revokeObjectURL(tunes.url)
-  tunes.id=null
-  tunes.url=''
-  syncMusic()
-  host.replaceChildren()
- })
-}
-on('musicChip',()=>{
- if(!tunes.id||view==='lock')return
- if(view!=='room'||active!==tunes.id){active=tunes.id;show('room')}
- $('tools').replaceChildren()
- $('more').click()
- $('tunes').click()
-})
 

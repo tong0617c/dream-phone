@@ -27,8 +27,8 @@ const packDB=new Promise((resolve,reject)=>{
 })
 function transaction(db,mode,action){
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction('pictures',mode)
-  const req=action(tx.objectStore('pictures'))
+  const tx=db.transaction(db.objectStoreNames[0],mode)
+  const req=action(tx.objectStore(db.objectStoreNames[0]))
   tx.oncomplete=()=>resolve(req.result)
   tx.onabort=()=>reject(tx.error)
  })
@@ -168,4 +168,3 @@ function feed(){
   }
  }
 }
-
