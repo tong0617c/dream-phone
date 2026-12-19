@@ -143,3 +143,32 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:10px}
 #upload{margin-top:18px}
 .light .bubble small{color:inherit;opacity:.7;border-left:2px solid;padding-left:7px}
 .light footer svg [fill="white"]{fill:currentColor}
+.pack{background:#fbfdff;border-radius:21px;padding:9px 10px;width:100%;color:#375678;box-shadow:var(--lift)}
+.packHead,.faces,.composeLine,.author,.reactions,.reply,.attachment{display:flex;align-items:center;gap:6px}
+.packHead b,.author b,.reactions small,.reply div{flex:1;min-width:0}
+.packHead b{font-size:14px}
+.packHead label{cursor:pointer;margin:0;color:#3e719f}
+.packHead input{display:none}
+.packGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:auto;max-height:min(28dvh,240px);overscroll-behavior:contain}
+.packGrid p{grid-column:1/-1}
+.packGrid button,#tools .packGrid button{padding:1px;border-radius:8px}
+.packGrid button:hover{background:#dcecff}
+.packGrid .muted img{opacity:.28}
+.stickerPic{display:block;width:108px;max-width:100%;height:108px;object-fit:contain}
+.packGrid .stickerPic{width:100%;height:auto;aspect-ratio:1}
+.room button.stickerBubble{background:none!important;box-shadow:none;padding:0;color:#395678!important}
+.faces{justify-content:space-between;gap:0;margin-top:7px}
+#tools .faces button,.faces button{font-size:20px;min-width:0;padding:3px}
+.packHead button,#tools .packHead button{padding:4px;min-height:34px;font-size:14px}
+.feed article{background:#fff;border-radius:20px;padding:15px;margin-bottom:15px;box-shadow:var(--lift)}
+.feed article p{color:var(--ink);font-size:16px}
+.feed article button{padding:6px;color:#486c96}
+.feed article [data-del] svg{width:17px}
+.feed article [data-like]{color:#c86b87}
+.reply{background:#f1f6fc;padding:5px 9px;white-space:pre-wrap;font-size:14px;border-radius:9px;margin-top:4px}
+.reply img,.attachment img{width:74px;height:74px}
+.composeLine{margin-top:9px}
+.light .composeLine input{margin:0;background:#f0f5fc;padding:9px;flex:1}
+.composeLine button:last-child{background:#5278a5;color:white;border-radius:16px;font-size:14px;padding:8px 12px}
+.choices .pack{margin-top:9px;padding:6px}
+@media(max-width:355px){.packHead{gap:2px}.packHead b{font-size:12px}.faces button{font-size:16px}}

@@ -146,7 +146,9 @@ function profile(){
   }
   $('nickname').value=me?myName():add?'':person().name
   if(me){
-    const fav=contacts().flatMap(c=>get(thread(c.id),[]).filter(m=>m.star).map(m=>`<div class="row"><div>${esc(m.text)}<small>${esc(c.name)} · ${stamp(m.time)}</small></div></div>`))
+    body.insertAdjacentHTML('beforeend','<button class="row" id="library">'+pen('smile')+'表情包库</button><div id="managePack"></div>')
+    on('library',()=>{picker($('managePack'),null,null,true);$('managePack').scrollIntoView({block:'nearest'})})
+    const fav=contacts().flatMap(c=>get(thread(c.id),[]).filter(m=>m.star).map(m=>`<div class="row"><div>${m.sticker?picture(m.sticker):esc(m.text)}<small>${esc(c.name)} · ${stamp(m.time)}</small></div></div>`))
     body.insertAdjacentHTML('beforeend','<h3>我的收藏</h3>'+(fav.join('')||'<p>轻点聊天气泡即可收藏消息。</p>'))
   }
   on('save',async()=>{
@@ -178,7 +180,7 @@ function room(){
   ready()
   let quote=''
   function render(){
-    body.innerHTML=get(key,[]).map((m,i,all)=>`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
+    body.innerHTML=get(key,[]).map((m,i,all)=>`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.quote?'<small>'+esc(m.quote)+'</small>':''}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
     body.scrollTop=body.scrollHeight
   }
   body.redraw=render
@@ -206,39 +208,27 @@ function room(){
     on('remove',()=>{if(confirm('删除这条消息？'))change(true)})
   }
   on('emoji',()=>{
-    $('tools').innerHTML=Array.from('🥰🌸🤍😭🥺✨☺💌').map(x=>'<button>'+x+'</button>').join('')
-    for(const b of $('tools').children)b.onclick=()=>{$('msg').value+=b.textContent;ready();$('tools').replaceChildren()}
+    const tools=$('tools')
+    if(tools.querySelector('.pack'))return tools.replaceChildren()
+    picker(tools,id=>deliver(id),face=>{$('msg').value+=face;ready();tools.replaceChildren()})
+    body.scrollTop=body.scrollHeight
   })
-  page.querySelector('form').onsubmit=e=>{
-    e.preventDefault()
-    const text=$('msg').value.trim()
-    if(!text||!save(key,[...get(key,[]),{text,me:true,time:Date.now(),quote}]))return
+  page.querySelector('form').onsubmit=e=>{e.preventDefault();deliver('')}
+  function deliver(sticker){
+    const text=sticker?'[表情]':$('msg').value.trim()
+    if(!text||!save(key,[...get(key,[]),{text,sticker,me:true,time:Date.now(),quote}]))return
     quote=''
     $('tools').replaceChildren()
-    $('msg').value=''
+    if(!sticker)$('msg').value=''
     ready()
     render()
-    setTimeout(()=>{
-      if(!save(key,[...get(key,[]),{text:draw(),time:Date.now()}]))return
+    setTimeout(async()=>{
+      await loaded
+      if(!save(key,[...get(key,[]),{...response(sticker),time:Date.now()}]))return
       if(view==='room'&&id===active)$('body').redraw()
       if(view==='chat')$('search').oninput()
     },700+Math.random()*1000)
   }
-}
-function feed(){
-  const body=wx('朋友圈')
-  const posts=get('posts',[])
-  body.innerHTML=`<div class="cover">${avatar("me")}<b>${esc(myName())}</b></div><textarea id="post" placeholder="这一刻的想法…"></textarea><button class="primary" id="send">发表</button>`+
-    posts.map((p,i)=>`<div class="row">${avatar('me')}<div>${esc(myName())}<p>${esc(p.text)}</p><small>${stamp(p.time)}</small></div><button data-like="${i}">${p.like?'♥':'♡'}</button></div>`).join('')
-  on('send',()=>{
-    const text=$('post').value.trim()
-    if(text&&save('posts',[{text,time:Date.now()},...posts]))show('feed')
-  })
-  body.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>{
-    const p=posts[b.dataset.like]
-    p.like=!p.like
-    if(save('posts',posts))show('feed')
-  })
 }
 function mail(){
   const body=shell('信箱')
@@ -335,3 +325,4 @@ function logbook(){
   update()
 }
 const features={album:()=>album(),theme,mail,health:logbook,money:logbook,chat:chats,list:chats,room,profile,me:profile,add:profile,feed,cards}
+
