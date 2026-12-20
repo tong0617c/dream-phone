@@ -92,6 +92,8 @@ const person=()=>contacts().find(x=>x.id===active)
 const thread=(id=active)=>id==='main'?'messages':'thread-'+id
 const myName=()=>get('myName','我')
 function avatar(id){
+  const auto=autoAvatar(id)
+  if(auto)return auto
   const photo=get('avatar-'+id,'')
   if(!photo&&['me','main'].includes(id))return `<span class="avatar cat ${id}"></span>`
   const name=id==='me'?myName():contacts().find(x=>x.id===id).name
@@ -132,6 +134,7 @@ function profile(){
   ${!me?`<label class="tint">我的气泡颜色<input type="color" id="bubble" value="${get('bubble-'+id,'#c9e1f5')}"></label>`:''}
   <button class="primary" id="save">保存</button>
   <button class="row" data-go="cards">字卡与随机拼接</button>`
+  if(!me&&!add)body.insertAdjacentHTML('beforeend','<button class="row" data-go="lifePrefs">自主行为与概率</button>')
   const saveChat=me?null:configureChat(id)
   $('face').onchange=async e=>{
     const file=e.target.files[0],portrait=$('portrait')
@@ -154,6 +157,7 @@ function profile(){
       try{
         const photo=await thumbnail(file)
         if(!body.isConnected||!save('avatar-'+id,photo))return
+        if(!me)clearAuto(id,'portrait')
       }catch{return toast('无法读取图片')}
     }
     if(me){if(save('myName',name))show('chat');return}
@@ -179,13 +183,14 @@ function room(){
   ready()
   let quote=''
   function render(){
-    body.innerHTML=get(key,[]).map((m,i,all)=>m.songId?sharedTrackCard(m,id):m.type==='listenInvite'?`<div class="pair ${m.me?'reverse':''}" data-invite="${m.listenKey}">${avatar(m.me?'me':id)}${MindListen.card(m,i)}</div>`:m.notice?`<div class="moment notice">${esc(m.text)}</div>`:`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.ask?'<small>TA 的提问</small>':''}${m.quote?'<small>'+esc(m.quote)+'</small>':''}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
+    body.innerHTML=get(key,[]).map((m,i,all)=>m.songId?sharedTrackCard(m,id):m.type==='listenInvite'?`<div class="pair ${m.me?'reverse':''}" data-invite="${m.listenKey}">${avatar(m.me?'me':id)}${MindListen.card(m,i)}</div>`:m.notice?`<div class="moment notice">${esc(m.text)}</div>`:`${i===0||m.time-all[i-1].time>300000?'<div class="moment">'+stamp(m.time)+'</div>':''}<div class="pair ${m.me?'reverse':''}">${avatar(m.me?'me':id)}<button data-index="${i}" class="bubble ${m.sticker?'stickerBubble':''}" style="color:${m.me?contrast(get('bubble-'+id,'#c9e1f5')):'#253e5f'};background:${m.me?get('bubble-'+id,'#c9e1f5'):'white'}">${m.ask?'<small>TA 的提问</small>':''}${quoteMarkup(m)}${m.sticker?picture(m.sticker):esc(m.text)}${m.star?' ☆':''}</button></div>`).join('')||`<div class="hello">${avatar(id)}<b>${esc(person().name)}</b><p>说声你好吧 ♡</p></div>`
     body.scrollTop=body.scrollHeight
   }
   body.redraw=render
   attachActions(id,body)
   render()
   body.onclick=e=>{
+    if(e.target.closest('[data-origin]'))return locateQuote(body,e.target.closest('[data-origin]').dataset.origin,key)
     const shared=e.target.closest('[data-shared]')
     if(shared)return listenShared(shared.dataset.shared,id)
     const b=e.target.closest('.bubble')
@@ -202,6 +207,7 @@ function room(){
     })
     function change(remove){
       const current=get(key,[])
+      if(!current[i]||current[i].notice||current[i].time!==m.time)return $('tools').replaceChildren()
       if(remove)current.splice(i,1)
       else current[i].star=!current[i].star
       if(save(key,current)){render();$('tools').replaceChildren()}

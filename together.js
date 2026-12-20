@@ -23,10 +23,11 @@ function togetherHeader(id){
 }
 function presence(id){
  if(view!=='room'||id!==active||!$('presence'))return
- $('presence').textContent=pending.get(id)?'对方正在输入…':state.musicLibrary.listenRoom?.active===id&&!musicPlayer.paused?'一起听歌中 ♫':'♡  '+get('motto-'+id,'和你在一起')
+ $('presence').textContent=(pending.get(id)||sequences.has(id))?'对方正在输入…':state.musicLibrary.listenRoom?.active===id&&!musicPlayer.paused?'一起听歌中 ♫':'♡  '+visibleMotto(id)
 }
 function scheduleResponse(id,sticker=''){
  const key=thread(id)
+ stopSequence(id)
  const last=get(key,[]).at(-1)
  clearTimeout(pending.get(id))
  const timer=setTimeout(async()=>{
@@ -36,16 +37,7 @@ function scheduleResponse(id,sticker=''){
   presence(id)
   const history=get(key,[])
   if(last&&!history.some(m=>m.time===last.time&&m.text===last.text))return
-  const bundle=[]
-  for(let i=history.length-1;i>=0&&bundle.length<4;i--){
-   const m=history[i]
-   if(!m.me||last.time-m.time>6000)break
-   bundle.unshift(m.text)
-  }
-  const reply=response(sticker,id,bundle.join('\n')||last?.text||'',last?.notice?'pat':'chat')
-  if(!save(key,[...history,{...reply,time:Date.now()}]))return
-  refreshConversation(id)
-  MindListen.offer(id)
+  if(sendSequence(id,false,sticker))MindListen.offer(id)
  },780+Math.min(1000,(last?.text.length||0)*24)+Math.random()*740)
  pending.set(id,timer)
  presence(id)
@@ -67,7 +59,7 @@ function configureChat(id){
   return save('questions-'+id,prompts.length?prompts:questions)&&
    save('style-'+id,$('styleChoice').value)&&
    save('suffix-'+id,$('suffix').value.trim()||'的肩膀')&&
-   save('motto-'+id,$('motto').value.trim()||'和你在一起')
+   saveMotto(id,$('motto').value.trim()||'和你在一起')
  }
 }
 function dailyCard(id,host){

@@ -18,9 +18,8 @@ function newDay(id){
  if(j.entries[0]?.day===dateKey())return j
  const recent=j.entries.slice(0,2).map(e=>vignettes[e.story][0])
  const story=chooseOne(vignettes.map((_,i)=>i).filter(i=>!recent.includes(vignettes[i][0])&&!j.entries.slice(0,4).some(e=>e.story===i)))
- const [photo,,,,text]=vignettes[story]
  j.entries=[{day:dateKey(),story,time:now},...j.entries].slice(0,60)
- if(save(lifeKey(id),j)&&j.social!==false)save('posts',[{author:id,photo,text,time:now,comments:[]},...get('posts',[])])
+ if(save(lifeKey(id),j))dailyActivity(id,j)
  return j
 }
 function lifeDot(id){return journal(id)?.unread?'<i class="lifeDot" aria-label="新消息"></i>':''}
@@ -34,19 +33,7 @@ function markLifeRead(id){
  const j=journal(id)
  if(j?.unread)save(lifeKey(id),{...j,unread:false})
 }
-function reachOut(id,j){
- const entry=j.entries[0],first=!entry.sent
- const message=first?{text:vignettes[entry.story][5]}:response('',id,'','active')
- const time=Date.now()
- if(!save(thread(id),[...get(thread(id),[]),{...message,time}]))return
- entry.sent=true
- j.last=time
- j.unread=!(view==='room'&&active===id)
- save(lifeKey(id),j)
- refreshConversation(id)
- lifeBadges()
- toast(lifeName(id)+' 发来了一条微信')
-}
+function reachOut(id){return sendSequence(id,true)}
 function lifeTick(){
  if(document.hidden||['lock','feed'].includes(view))return
  const now=Date.now(),h=new Date().getHours()
@@ -54,9 +41,11 @@ function lifeTick(){
  for(const {id} of contacts()){
   if(!journal(id))continue
   const j=newDay(id)
-  if(sent||!j.hours||j.unread||pending.get(id)||(j.quiet&&(h>=23||h<8))||now-j.last<j.hours*3600000)continue
+  if(sent||!j.hours||j.unread||pending.get(id)||sequences.has(id)||(j.quiet&&(h>=23||h<8))||now-j.last<j.hours*3600000)continue
   if(now-(get(thread(id),[]).at(-1)?.time||0)<600000)continue
-  reachOut(id,j)
+  save(lifeKey(id),{...journal(id),last:now})
+  if(!chance(id,'initiate'))continue
+  reachOut(id)
   save('lifeLast',now)
   sent=true
  }
@@ -65,7 +54,7 @@ setInterval(lifeTick,30000)
 document.addEventListener('visibilitychange',lifeTick)
 const lifeApps=[
  ['lifeNotes','notes','备忘录'],['lifeSearch','journalSearch','搜索记录'],['lifeAlbum','album','相册'],
- ['lifePosts','wall','朋友圈'],['lifeMusic','journalMusic','音乐喜好'],['lifePrefs','settings','主动消息']
+ ['lifePosts','wall','朋友圈'],['lifeMusic','journalMusic','音乐喜好'],['lifePrefs','settings','自主行为']
 ]
 function otherPhone(){
  if(!person())active='main'
@@ -79,21 +68,13 @@ function otherPhone(){
  $('owner').onchange=()=>{active=$('owner').value;otherPhone()}
 }
 function lifePage(){
- const id=active,j=journal(id),name=lifeApps.find(a=>a[0]===view)[2]
+ const id=active,j=newDay(id),name=lifeApps.find(a=>a[0]===view)[2]
  const body=shell(name,'otherPhone','','TA 的手机')
  body.classList.add('lifePage')
  const entries=j.entries.map(e=>({...e,v:vignettes[e.story]}))
  const heading=`<div class="lifeOwner">${avatar(id)}${esc(lifeName(id))}<small>模拟日常</small></div>`
  if(view==='lifePrefs'){
-  body.innerHTML=heading+`<div class="lifePanel"><label>主动微信<select id="pace">${options([[0,'关闭'],[1,'每小时'],[2,'每 2 小时'],[4,'每 4 小时'],[12,'每 12 小时']],j.hours)}</select></label>
-  <label>夜间免打扰　23:00 – 08:00<input id="quiet" type="checkbox" ${j.quiet?'checked':''}></label><label>发朋友圈和评论<input id="social" type="checkbox" ${j.social!==false?'checked':''}></label></div>
-  <p>每天首次打开或回到小手机时更新日常。关闭朋友圈互动后保留旧动态。只有访问过 TA 手机的联系人会参与。</p>
-  <p>主动微信仅在网页可见、已解锁时触发。正在聊天或上一条还没读时会等一等。当天第一条跟日常有关，之后从字卡和表情包里抽取。</p>
-  <button class="lifeChat" id="tryLife">现在收一条微信</button>`
-  $('pace').onchange=()=>save(lifeKey(id),{...journal(id),hours:+$('pace').value,last:Date.now()})
-  $('social').onchange=()=>save(lifeKey(id),{...journal(id),social:$('social').checked})
-  $('quiet').onchange=()=>save(lifeKey(id),{...journal(id),quiet:$('quiet').checked})
-  on('tryLife',()=>{reachOut(id,journal(id));show('room')})
+  behaviorPanel(body,id,j)
  }else if(view==='lifeMusic'){
   const d=library.listenRoom,favs=songs.filter(s=>d?.favs?.[id]?.includes(s.id)),past=d?.history?.filter(h=>h.id===id)||[]
   body.innerHTML=heading+'<h3>TA 收藏的歌</h3>'+ (favs.map((s,i)=>`<button class="lifePanel" data-track="${i}">♫　${esc(s.title||s.name||'未命名')}　▷</button>`).join('')||'<p>一起听时，TA 收藏的歌会留在这里。</p>')+'<button class="lifeChat" id="duet">打开一起听</button><h3>一起听过</h3>'+ (past.map(h=>`<div class="lifePanel"><small>${stamp(h.time)}</small>${esc(h.title)}</div>`).join('')||'<p>还没有一起听过歌</p>')

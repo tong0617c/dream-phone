@@ -46,10 +46,10 @@ function picture(id){
  const item=stickerMap.get(id)
  return `<img class="stickerPic" data-picture="${id}" ${item?'src="'+item.url+'"':''} alt="${item?esc(item.name).replaceAll('"','&quot;'):'[表情]'}">`
 }
-function response(last,id=active,input='',scene='free'){
+function response(last,id=active){
  const pool=available()
  const cards=deck().some(c=>!c.startsWith('#'))
- if(!pool.length||(cards&&Math.random()<.85))return {text:draw(id,input,scene)}
+ if(!pool.length||(cards&&Math.random()<.85))return {text:draw(id)}
  const choices=pool.length>1?pool.filter(id=>id!==last):pool
  return {text:'[表情]',sticker:choices[Math.floor(Math.random()*choices.length)]}
 }
@@ -129,7 +129,7 @@ function feed(){
  on('send',()=>{
   const text=$('post').value.trim()
   if(!text)return
-  const author=chooseOne(contacts().filter(c=>journal(c.id)&&journal(c.id).social!==false))?.id
+  const author=chooseOne(contacts().filter(c=>journal(c.id)&&journal(c.id).social!==false&&chance(c.id,'comment')))?.id
   const time=Date.now()
   if(!commit([{text,time,comments:[]},...posts]))return
   $('post').value=''
@@ -137,7 +137,7 @@ function feed(){
    if(view==='feed'&&page.querySelector('.composer input'))return setTimeout(reply,3000)
    const next=get('posts',[]),target=next.find(p=>p.time===time&&!p.author)
    if(!target||!journal(author)||journal(author).social===false)return
-   target.comments.push({author,...response('',author,target.text,'comment'),time:Date.now()})
+   target.comments.push({author,...response('',author),time:Date.now()})
    if(view==='feed')$('timeline').updatePosts(next)
    else save('posts',next)
   },4500)

@@ -12,3 +12,4 @@ radio-test.cjs
 radio-branches.cjs
 life-test.cjs
 ui-mochi-test.cjs
+ui-behavior-test.cjs
