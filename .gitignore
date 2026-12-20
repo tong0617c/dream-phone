@@ -14,3 +14,4 @@ life-test.cjs
 ui-mochi-test.cjs
 ui-behavior-test.cjs
 ui-oracle-test.cjs
+ui-reverse-test.cjs

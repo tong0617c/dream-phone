@@ -53,3 +53,12 @@ section-card h3:first-child{margin-top:0}
 .reply .replyContext{display:block;font-size:12px;border-left:2px solid #aabed4;padding-left:7px;margin:5px 0;color:#637890;overflow-wrap:anywhere}
 .oracle .slot:disabled{cursor:default}
 .light .oracle .readOption select{appearance:auto}
+.oracle .readingArt.reversed{rotate:180deg}
+.oracle .readingTop .reverseLabel,.oracle .slot small.reverseLabel{color:#964e5d}
+.oracle .slot small{letter-spacing:0;font-size:clamp(10px,3vw,12px)}
+.orientOptions,.directionSwitch{display:flex;align-items:center;justify-content:center;gap:12px}
+.directionSwitch{font-size:13px;gap:4px;white-space:nowrap;cursor:pointer}
+.light #reverseMode{width:17px;height:17px;appearance:auto;box-shadow:none;accent-color:#43658b;margin:0;padding:0}
+.orientOptions .readOption{margin:5px 0 12px}
+.orientOptions{align-items:baseline}
+@media(max-width:370px){.orientOptions,.orientOptions .readOption{gap:4px}.orientOptions label,.light .oracle .readOption select{font-size:12px}.light .oracle .readOption select{padding-inline:2px}}
