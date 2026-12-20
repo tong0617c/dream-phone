@@ -31,7 +31,7 @@ function desktop(){
  <button id="duo" data-go="album"><span>${avatar('me')}<i>♡</i>${avatar('main')}</span><strong>${caption}</strong><small>${since?since.replaceAll('-',' . '):'编辑纪念日'}</small></button>
  ${['notes','album','wall','theme'].map(k=>app(k)).join('')}
  </div>
- <div class="shortcuts"><button id="radioShortcut" data-go="radio">${pen("music")}<span>一起听</span><i>♪</i></button><button data-go="otherPhone">${pen("heart")} TA 的手机</button></div>
+ <div class="shortcuts"><button id="radioShortcut" data-go="radio">${pen("music")}<span>一起听</span><i>♪</i></button><button data-go="otherPhone">${pen("heart")} TA 的手机</button><button data-go="oracle">✧ 占卜</button></div>
  <div class="dock">${['chat','list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
  syncMusic()
  lifeTick()

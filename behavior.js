@@ -1,6 +1,6 @@
 // Independent local rolls. No message text is passed into the card draw.
-const behaviorDefaults={initiate:100,burst:32,recall:4,quote:16,portrait:20,signature:30,post:65,comment:60}
-const behaviorLabels={initiate:'主动来找我',burst:'连发消息',recall:'撤回刚发的消息',quote:'引用以前的消息',portrait:'换头像',signature:'改签名',post:'发朋友圈',comment:'评论我的动态'}
+const behaviorDefaults={initiate:100,burst:32,recall:4,quote:16,portrait:20,signature:30,post:65,comment:60,like:65,reply:55}
+const behaviorLabels={initiate:'主动来找我',burst:'连发消息',recall:'撤回刚发的消息',quote:'引用以前的消息',portrait:'换头像',signature:'改签名',post:'发朋友圈',comment:'评论我的动态',like:'点赞我的动态',reply:'回复我的评论'}
 const rates=id=>({...behaviorDefaults,...get('rates-'+id,{})})
 const chance=(id,key)=>Math.random()*100<rates(id)[key]
 const sequences=new Map()
@@ -25,24 +25,24 @@ function autoAvatar(id){
  if(file)return `<span class="avatar"><img src="${file}" alt=""></span>`
  return `<span class="avatar filmAvatar">${lifePhoto(index%4)}</span>`
 }
-function dailyActivity(id,j,manual=false){
+function dailyActivity(id,j,keys=['portrait','signature','post']){
  const state=get('auto-'+id,{}),events=[]
- if(chance(id,'portrait')){
+ if(keys.includes('portrait')&&chance(id,'portrait')){
   const count=get('portraits-'+id,[]).length||4
   const choices=Array.from({length:count},(_,i)=>i).filter(i=>i!==state.portrait)
   state.portrait=chooseOne(choices)
   events.push('换了头像')
  }
- if(chance(id,'signature')){
+ if(keys.includes('signature')&&chance(id,'signature')){
   const lines=get('sayings-'+id,[])
   const choices=(lines.length?lines:sayings).filter(t=>t!==visibleMotto(id))
   if(choices.length){state.signature=chooseOne(choices);events.push('改了签名')}
  }
- if(j.social!==false&&chance(id,'post')){
+ if(keys.includes('post')&&j.social!==false&&chance(id,'post')){
   const posts=get('posts',[]),last=posts.find(p=>p.author===id)
-  const story=manual?chooseOne(vignettes.filter(v=>v[4]!==last?.text)):vignettes[j.entries[0].story]
+  const story=chooseOne(vignettes.filter(v=>v[4]!==last?.text))
   const [photo,,,,text]=story
-  if(save('posts',[{author:id,photo,text,time:Date.now(),comments:[]},...posts]))events.push('发了朋友圈')
+  if(saveTimeline([{author:id,photo,text,time:Date.now(),comments:[]},...posts]))events.push('发了朋友圈')
  }
  state.update={time:Date.now(),events}
  save('auto-'+id,state)
@@ -147,11 +147,11 @@ function behaviorPanel(body,id,j){
  <label>连发条数<select id="limit">${options([[2,'2 条'],[3,'2 – 3 条'],[4,'2 – 4 条'],[5,'2 – 5 条']],prefs.limit||3)}</select></label>
  <p>每到间隔抽一次主动联系。每轮抽一次连发，每条独立抽引用和撤回。引用随机选历史消息，点引文可回看。撤回在发送后 3 – 8 秒发生。</p>
  <button class="lifeChat" id="tryLife">现在让 TA 发一轮微信</button></div>
- <div class="lifePanel"><h3>日常变化</h3>
- ${sliders(['portrait','signature'])}
+ <div class="lifePanel"><h3>随机日常</h3><p>每次在所选时间范围内随机安排下一次尝试，再按概率决定是否行动。离开网页期间不会连续补发。</p>
+ ${activityControls(id,'portrait',sliders)}${activityControls(id,'signature',sliders)}
  <label>朋友圈互动<input id="social" type="checkbox" ${j.social!==false?'checked':''}></label>
- <div id="socialRates">${sliders(['post','comment'])}</div>
- <p>每天更新日常时抽一次头像、签名和朋友圈。你发动态时，从抽中评论的联系人中随机选一位。手动触发会实际保存结果。</p>
+ <div id="socialRates">${activityControls(id,'post',sliders)}${sliders(['like','comment','reply'])}</div>
+ <p>你发表动态或评论后，TA 可能稍后点赞、留言或回复。评论内容随机抽取。手动更新会实际保存变化。</p>
  <button class="lifeChat" id="tryDay">现在更新一次日常</button></div>
  <div class="lifePanel"><h3>TA 可用的头像和签名</h3>
  <p>默认从四张胶片照中抽选。可换成自己的图片，至少选两张，最多八张。</p>
@@ -169,6 +169,8 @@ function behaviorPanel(body,id,j){
   $('portraits').innerHTML=photos.length?photos.map(src=>`<img alt="" src="${src}">`).join(''):[0,1,2,3].map(lifePhoto).join('')
  }
  preview()
+ body.refreshProfile=preview
+ bindIntervals(body,id)
  body.querySelectorAll('[data-rate]').forEach(el=>el.oninput=()=>{
   if(save('rates-'+id,{...rates(id),[el.dataset.rate]:+el.value}))el.nextElementSibling.textContent=el.value+'%'
  })
@@ -181,7 +183,7 @@ function behaviorPanel(body,id,j){
  }
  on('tryLife',()=>{if(pending.has(id))return toast('TA 正在打字，稍等一下');if(reachOut(id))show('room')})
  on('tryDay',()=>{
-  const events=dailyActivity(id,journal(id),true)
+  const events=dailyActivity(id,journal(id))
   preview()
   toast(events.join('、')||'这次没有抽中变化')
  })

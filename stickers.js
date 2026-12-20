@@ -115,7 +115,7 @@ function feed(){
  function render(){
   timeline.innerHTML=posts.map((p,i)=>`<article data-post="${i}"><div class="author">${avatar(p.author||'me')}<b>${esc(lifeName(p.author))}</b><button data-del aria-label="删除动态">${pen('trash')}</button></div>
   <p>${esc(p.text)}</p>${p.photo!=null?lifePhoto(p.photo):''}<div class="reactions"><small>${stamp(p.time)}</small><button data-like>${p.like?'♥':'♡'}</button><button data-reply>评论</button></div>
-  ${(p.comments||[]).map((c,j)=>`<div class="reply"><div><b>${esc(lifeName(c.author))}　</b>${esc(c.text)}${c.sticker?picture(c.sticker):''}</div><button data-drop="${j}" aria-label="删除评论">×</button></div>`).join('')}
+  ${likeNames(p)}${(p.comments||[]).map((c,j)=>`<div class="reply"><div><b>${commentName(c)}　</b>${commentContext(p,c)}${c.sticker&&c.text==='[表情]'?'':esc(c.text)}${c.sticker?picture(c.sticker):''}</div><button data-drop="${j}" aria-label="删除评论">×</button></div>`).join('')}
   <div class="composer"></div></article>`).join('')
  }
  function commit(next){
@@ -129,18 +129,10 @@ function feed(){
  on('send',()=>{
   const text=$('post').value.trim()
   if(!text)return
-  const author=chooseOne(contacts().filter(c=>journal(c.id)&&journal(c.id).social!==false&&chance(c.id,'comment')))?.id
   const time=Date.now()
   if(!commit([{text,time,comments:[]},...posts]))return
   $('post').value=''
-  if(author)setTimeout(function reply(){
-   if(view==='feed'&&page.querySelector('.composer input'))return setTimeout(reply,3000)
-   const next=get('posts',[]),target=next.find(p=>p.time===time&&!p.author)
-   if(!target||!journal(author)||journal(author).social===false)return
-   target.comments.push({author,...response('',author),time:Date.now()})
-   if(view==='feed')$('timeline').updatePosts(next)
-   else save('posts',next)
-  },4500)
+  scheduleReactions(time)
  })
  timeline.onclick=e=>{
   const b=e.target.closest('button'),post=b?.closest('article')
@@ -152,7 +144,10 @@ function feed(){
    if(confirm('删除这条评论？')){p.comments.splice(+b.dataset.drop,1);commit(next)}
   }else if(b.hasAttribute('data-like')){
    p.like=!p.like
-   if(save('posts',next)){posts=next;b.textContent=p.like?'♥':'♡'}
+   if(save('posts',next)){
+    posts=next;b.textContent=p.like?'♥':'♡'
+    post.querySelector('.likedBy').outerHTML=likeNames(p)
+   }
   }else if(b.hasAttribute('data-reply')){
    const box=post.querySelector('.composer')
    if(box.childElementCount)return box.replaceChildren()
@@ -173,8 +168,9 @@ function feed(){
     const text=input.value.trim()
     if(!text&&!sticker)return
     const updated=structuredClone(posts)
-    ;(updated[i].comments??=[]).push({text,sticker,time:Date.now()})
-    commit(updated)
+    const time=Date.now()
+    ;(updated[i].comments??=[]).push({text,sticker,time})
+    if(commit(updated))scheduleReactions(p.time,time,p.author)
    }
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit.click()}
    input.focus()

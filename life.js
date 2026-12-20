@@ -19,7 +19,7 @@ function newDay(id){
  const recent=j.entries.slice(0,2).map(e=>vignettes[e.story][0])
  const story=chooseOne(vignettes.map((_,i)=>i).filter(i=>!recent.includes(vignettes[i][0])&&!j.entries.slice(0,4).some(e=>e.story===i)))
  j.entries=[{day:dateKey(),story,time:now},...j.entries].slice(0,60)
- if(save(lifeKey(id),j))dailyActivity(id,j)
+ if(save(lifeKey(id),j))planActivity(id)
  return j
 }
 function lifeDot(id){return journal(id)?.unread?'<i class="lifeDot" aria-label="新消息"></i>':''}
@@ -35,7 +35,9 @@ function markLifeRead(id){
 }
 function reachOut(id){return sendSequence(id,true)}
 function lifeTick(){
- if(document.hidden||['lock','feed'].includes(view))return
+ if(document.hidden||view==='lock')return
+ socialTick()
+ if(view==='feed')return
  const now=Date.now(),h=new Date().getHours()
  let sent=now-get('lifeLast',0)<600000
  for(const {id} of contacts()){
@@ -81,7 +83,7 @@ function lifePage(){
   on('duet',()=>MindListen.open(id))
   body.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>listenShared(favs[b.dataset.track].id,id))
  }else if(view==='lifePosts'){
-  body.innerHTML=heading+'<button class="lifeChat" data-go="feed">去朋友圈评论</button>'+ (get('posts',[]).filter(p=>p.author===id).map(p=>`<div class="lifePanel"><small>${stamp(p.time)} ${p.like?'♥':''}</small>${esc(p.text)}${lifePhoto(p.photo)}${p.comments.map(c=>`<p>${esc(lifeName(c.author))}：${esc(c.text)}${c.sticker?picture(c.sticker):''}</p>`).join('')}</div>`).join('')||'<p>还没有动态</p>')
+  body.innerHTML=heading+'<button class="lifeChat" data-go="feed">去朋友圈评论</button>'+ (get('posts',[]).filter(p=>p.author===id).map(p=>`<div class="lifePanel"><small>${stamp(p.time)} ${p.like?'♥':''}</small>${esc(p.text)}${lifePhoto(p.photo)}${likeNames(p)}${p.comments.map(c=>`<p>${commentName(c)}：${esc(c.text)}${c.sticker?picture(c.sticker):''}</p>`).join('')}</div>`).join('')||'<p>还没有动态</p>')
  }else if(view==='lifeAlbum'){
   body.innerHTML=heading+'<div id="largePrint"></div><div class="filmRoll">'+entries.map((e,i)=>`<button aria-label="${e.day}" data-film="${i}">${lifePhoto(e.v[0])}</button>`).join('')+'</div>'
   function focusFilm(i){const e=entries[i];$('largePrint').innerHTML=lifePhoto(e.v[0])+`<em>${e.day}　/　${e.v[1]}</em>`}
