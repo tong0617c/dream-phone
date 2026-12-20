@@ -27,17 +27,28 @@ function presence(id){
 }
 function scheduleResponse(id,sticker=''){
  const key=thread(id)
- pending.set(id,(pending.get(id)||0)+1)
- presence(id)
- setTimeout(async()=>{
+ const last=get(key,[]).at(-1)
+ clearTimeout(pending.get(id))
+ const timer=setTimeout(async()=>{
   await loaded
-  pending.set(id,pending.get(id)-1)
+  if(pending.get(id)!==timer)return
+  pending.delete(id)
   presence(id)
-  if(!save(key,[...get(key,[]),{...response(sticker),time:Date.now()}]))return
-  if(view==='room'&&id===active)$('body').redraw()
-  if(view==='chat')$('search').oninput()
+  const history=get(key,[])
+  if(last&&!history.some(m=>m.time===last.time&&m.text===last.text))return
+  const bundle=[]
+  for(let i=history.length-1;i>=0&&bundle.length<4;i--){
+   const m=history[i]
+   if(!m.me||last.time-m.time>6000)break
+   bundle.unshift(m.text)
+  }
+  const reply=response(sticker,id,bundle.join('\n')||last?.text||'',last?.notice?'pat':'chat')
+  if(!save(key,[...history,{...reply,time:Date.now()}]))return
+  refreshConversation(id)
   MindListen.offer(id)
- },700+Math.random()*1000)
+ },780+Math.min(1000,(last?.text.length||0)*24)+Math.random()*740)
+ pending.set(id,timer)
+ presence(id)
 }
 function configureChat(id){
  const box=document.createElement('details')

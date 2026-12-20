@@ -53,24 +53,17 @@ function theme(k='chat'){
   on('save',()=>{if(save('icon-'+k,v))show('home')})
   on('reset',()=>{if(save('icon-'+k,{}))theme(k)})
 }
-function draw(){
-  const pool=deck().filter(x=>!x.startsWith('#'))
-  const [min,max]=get('range',[1,1])
-  const count=Math.min(pool.length,min+Math.floor(Math.random()*(max-min+1)))
-  const result=[]
-  while(result.length<count)result.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
-  return result.join('，')||'…'
-}
 function cards(){
   const body=shell('字卡库')
   const [min,max]=get('range',[1,1])
   const nums=Array.from({length:7},(_,i)=>[i+1,String(i+1)])
   body.innerHTML=`<div class="spread">${[1,2,3].map(i=>'<button class="paper" aria-label="抽第'+i+'张"><span>✧</span>♡<span>✧</span></button>').join('')}</div>
   <p id="result">选一张，看看 TA 想说什么</p>
-  <div class="cardhead"><b>我的字卡</b><small>${deck().filter(x=>!x.startsWith('#')).length} 张启用中</small></div>
+  <div id="presetPanel"></div><div class="cardhead"><b>我的字卡</b><small>${deck().filter(x=>!x.startsWith('#')).length} 张启用中</small></div>
   <p>每行一张，行首加 # 暂停使用。</p><textarea id="edit"></textarea>
   <div class="line">随机拼接<select id="min">${options(nums,min)}</select>至<select id="max">${options(nums,max)}</select>张</div>
   <button class="primary" id="save">保存</button>`
+  presetPanel($('presetPanel'))
   $('edit').value=deck().join('\n')
   body.querySelectorAll('.paper').forEach(btn=>btn.onclick=()=>{
     if(btn.classList.contains('flipped')){

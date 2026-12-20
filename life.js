@@ -36,7 +36,7 @@ function markLifeRead(id){
 }
 function reachOut(id,j){
  const entry=j.entries[0],first=!entry.sent
- const message=first?{text:vignettes[entry.story][5]}:response('')
+ const message=first?{text:vignettes[entry.story][5]}:response('',id,'','active')
  const time=Date.now()
  if(!save(thread(id),[...get(thread(id),[]),{...message,time}]))return
  entry.sent=true
@@ -54,7 +54,7 @@ function lifeTick(){
  for(const {id} of contacts()){
   if(!journal(id))continue
   const j=newDay(id)
-  if(sent||!j.hours||j.unread||pending.has(id)||(j.quiet&&(h>=23||h<8))||now-j.last<j.hours*3600000)continue
+  if(sent||!j.hours||j.unread||pending.get(id)||(j.quiet&&(h>=23||h<8))||now-j.last<j.hours*3600000)continue
   if(now-(get(thread(id),[]).at(-1)?.time||0)<600000)continue
   reachOut(id,j)
   save('lifeLast',now)
