@@ -122,7 +122,7 @@ function chats(){
       return {...c,time:last?.time||0,preview:hit?.text||last?.text||'轻触开始聊天',hit}
     }).filter(c=>c.name.includes(q)||(!list&&c.hit))
     if(!list)items.sort((a,b)=>b.time-a.time)
-    $('threads').innerHTML=items.map(c=>`<button class="row" data-id="${c.id}">${avatar(c.id)}<div>${esc(c.name)}${list?'':'<small>'+esc(c.preview)+'</small>'}</div><small>${list?'›':stamp(c.time)}</small></button>`).join('')||'<p>没有找到联系人</p>'
+    $('threads').innerHTML=items.map(c=>`<button class="row" data-id="${c.id}">${avatar(c.id)}${lifeDot(c.id)}<div>${esc(c.name)}${list?'':'<small>'+esc(c.preview)+'</small>'}</div><small>${list?'›':stamp(c.time)}</small></button>`).join('')||'<p>没有找到联系人</p>'
   }
   update()
   $('search').oninput=update
@@ -173,6 +173,7 @@ function profile(){
 }
 const chatDrafts=new Map()
 function room(){
+  markLifeRead(active)
   const id=active,key=thread()
   const body=shell(person().name,'chat','<button data-go="profile" aria-label="聊天设置">•••</button>','微信')
   togetherHeader(id)

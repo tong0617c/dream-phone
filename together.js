@@ -13,6 +13,11 @@ const chooseOne=arr=>arr[Math.floor(Math.random()*arr.length)]
 function togetherHeader(id){
  const title=page.querySelector('nav b')
  title.className='togetherTitle'
+ title.tabIndex=0
+ title.setAttribute('role','button')
+ title.setAttribute('aria-label','打开 TA 的手机')
+ title.onclick=()=>show('otherPhone')
+ title.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')title.click()}
  title.innerHTML=`${avatar(id)}<span>${esc(person().name)}<small id="presence"></small></span>${avatar('me')}`
  presence(id)
 }

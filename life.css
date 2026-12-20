@@ -1,0 +1,43 @@
+.shortcuts{display:flex;gap:9px;margin:auto 0 12px;max-width:100%}
+.shortcuts #radioShortcut{margin:0;min-width:0}
+.shortcuts button+button{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 14px;border-radius:25px;color:#344f71;background:#eff7ffdf;font-size:13px;box-shadow:inset 0 1px 1px white}
+.shortcuts svg,.lifePage svg,.lifeChat svg{width:17px;height:17px;vertical-align:middle}
+.home .shortcuts+.dock{margin-top:0}
+.togetherTitle{cursor:pointer}
+.dock [data-go=chat],#threads .row{position:relative}
+.lifeDot{position:absolute;top:-2px;right:-3px;background:#fd6471;border-radius:100%;height:13px;width:13px;border:2px solid white}
+#threads .lifeDot{top:12px;left:48px}
+.lifePhoto{display:block;width:100%;aspect-ratio:1;background:url(diary.png) no-repeat;background-size:200% 200%;border-radius:12px}
+#timeline .lifePhoto,.lifePosts .lifePhoto{max-width:215px;margin:10px 0}
+.light .otherPhone section{background:linear-gradient(#e7f2fffa 12%,#f5faffaa 54%,#6a96c755),url(sea.png) center 66%/cover}
+.light .otherPhone .content{width:min(100%,395px);padding:8px 22px 15px;display:flex;align-items:center;flex-direction:column;gap:clamp(12px,2.2vh,25px)}
+.otherPhone .content>*{flex-shrink:0}
+.lifeOwner{display:flex;align-items:center;gap:10px;font-weight:600;width:100%}
+.lifeOwner .avatar{border-radius:50%;width:36px;height:36px;border:2px solid white}
+.lifeOwner small{margin-left:auto;white-space:nowrap;color:#567291;font-weight:400;font-size:12px}
+.lifeOwner select,.lifePanel select{appearance:auto;background:#ffffffad;color:#325071;border:0;border-radius:16px;padding:7px 11px;width:auto;max-width:56%;font:inherit;font-size:14px}
+.lifePrint,#largePrint{background:#fffdfa;padding:10px;box-shadow:0 9px 24px #2a507332,0 1px 4px #354c641a;position:relative;text-align:center}
+.lifePrint{width:min(85%,28vh);transform:rotate(-4deg);margin-top:8px}
+.lifePrint:before{content:'';position:absolute;top:-9px;left:30%;width:40%;height:21px;background:repeating-linear-gradient(90deg,#b7d5efaa 0 5px,#e0edf9cc 5px 10px);transform:rotate(8deg)}
+.lifePrint .lifePhoto,#largePrint .lifePhoto{border-radius:1px}
+.lifePrint em,#largePrint em{display:block;font:italic 15px Georgia;color:#526c86;margin-top:9px;letter-spacing:1px}
+.lifePaper{width:96%;border-radius:3px;transform:rotate(2deg);padding:12px 18px 14px;text-align:left;font-size:14px;line-height:23px;box-shadow:0 5px 13px #24426124;background:repeating-linear-gradient(transparent 0 22px,#d6e4f3 22px 23px),#fffef8;margin-top:-8px}
+.lifePaper small{display:block;color:#537499;font-size:11px;letter-spacing:1px;margin-bottom:4px}
+.lifeGrid{background:#23497040;border-radius:27px;backdrop-filter:blur(10px);padding:12px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;width:100%;margin:auto 0}
+.lifeGrid button{font-size:13px;color:white;text-shadow:0 1px 3px #183553,0 0 5px #183553}
+.lifeGrid .icon{margin:0 auto 6px;width:clamp(46px,7vh,62px);height:clamp(46px,7vh,62px)}
+.lifeChat{display:block;background:#f7fbfff0;border-radius:24px;padding:13px;width:100%;box-shadow:0 4px 15px #28406315;color:#35587d;font-size:15px}
+.lifeChat svg{margin-right:6px}
+.lifePage .lifeOwner,.lifePage .lifeChat{margin:0 0 18px}
+.lifePage .lifePanel{display:block;margin:0 0 12px;background:#fffdfb;border-radius:17px;box-shadow:var(--lift);padding:17px;width:100%;line-height:1.7;font-size:15px;text-align:left}
+.lifePanel b,.lifePanel small{display:block;margin-bottom:6px}
+.lifePanel small,.lifePage p{color:#5d7690}
+.lifePanel label{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.lifePanel input[type=checkbox]{width:21px;height:21px;accent-color:#5583ac}
+.lifePage p{font-size:14px;line-height:1.8}
+.lifePage p img{max-width:80px}
+.filmRoll{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:20px}
+@media(max-height:730px){.lifePrint{width:20vh}.lifeGrid{gap:8px}.lifePaper{margin-top:-5px}.shortcuts{margin-bottom:7px}}
+.light .otherPhone #body{gap:clamp(9px,1.45vh,16px);padding-bottom:4px}
+.otherPhone #body .lifePrint{width:clamp(116px,calc(65vh - 335px),260px)}
+.otherPhone #body .lifeGrid{row-gap:10px}

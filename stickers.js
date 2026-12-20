@@ -113,9 +113,9 @@ function feed(){
  body.innerHTML=`<div class="cover">${avatar("me")}<b>${esc(myName())}</b></div><textarea id="post" placeholder="这一刻的想法…"></textarea><button class="primary" id="send">发表</button><div id="timeline"></div>`
  const timeline=$('timeline')
  function render(){
-  timeline.innerHTML=posts.map((p,i)=>`<article data-post="${i}"><div class="author">${avatar('me')}<b>${esc(myName())}</b><button data-del aria-label="删除动态">${pen('trash')}</button></div>
-  <p>${esc(p.text)}</p><div class="reactions"><small>${stamp(p.time)}</small><button data-like>${p.like?'♥':'♡'}</button><button data-reply>评论</button></div>
-  ${(p.comments||[]).map((c,j)=>`<div class="reply"><div><b>${esc(myName())}　</b>${esc(c.text)}${c.sticker?picture(c.sticker):''}</div><button data-drop="${j}" aria-label="删除评论">×</button></div>`).join('')}
+  timeline.innerHTML=posts.map((p,i)=>`<article data-post="${i}"><div class="author">${avatar(p.author||'me')}<b>${esc(lifeName(p.author))}</b><button data-del aria-label="删除动态">${pen('trash')}</button></div>
+  <p>${esc(p.text)}</p>${p.photo!=null?lifePhoto(p.photo):''}<div class="reactions"><small>${stamp(p.time)}</small><button data-like>${p.like?'♥':'♡'}</button><button data-reply>评论</button></div>
+  ${(p.comments||[]).map((c,j)=>`<div class="reply"><div><b>${esc(lifeName(c.author))}　</b>${esc(c.text)}${c.sticker?picture(c.sticker):''}</div><button data-drop="${j}" aria-label="删除评论">×</button></div>`).join('')}
   <div class="composer"></div></article>`).join('')
  }
  function commit(next){
@@ -124,10 +124,23 @@ function feed(){
   render()
   return true
  }
+ timeline.updatePosts=commit
  render()
  on('send',()=>{
   const text=$('post').value.trim()
-  if(text&&commit([{text,time:Date.now(),comments:[]},...posts]))$('post').value=''
+  if(!text)return
+  const author=chooseOne(contacts().filter(c=>journal(c.id)&&journal(c.id).social!==false))?.id
+  const time=Date.now()
+  if(!commit([{text,time,comments:[]},...posts]))return
+  $('post').value=''
+  if(author)setTimeout(function reply(){
+   if(view==='feed'&&page.querySelector('.composer input'))return setTimeout(reply,3000)
+   const next=get('posts',[]),target=next.find(p=>p.time===time&&!p.author)
+   if(!target||!journal(author)||journal(author).social===false)return
+   target.comments.push({author,...response(''),time:Date.now()})
+   if(view==='feed')$('timeline').updatePosts(next)
+   else save('posts',next)
+  },4500)
  })
  timeline.onclick=e=>{
   const b=e.target.closest('button'),post=b?.closest('article')

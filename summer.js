@@ -1,4 +1,6 @@
 const art={
+ journalSearch:'<circle cx="25" cy="24" r="14" fill="#d9eaff"/><path d="M35 34l13 13q4 4 0 6l-16-16M17 24q1-6 6-7" /><path fill="#fff" d="M44 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
+ journalMusic:'<path d="M11 32C9 4 51 3 49 32"/><rect x="8" y="28" width="10" height="18" rx="5" fill="#bbd5ef"/><rect x="42" y="28" width="10" height="18" rx="5" fill="#bbd5ef"/><path d="M32 39V24l6 4"/><ellipse cx="28" cy="40" rx="4" ry="3" fill="#395579"/>',
  chat:'<path fill="#fff" d="M8 43l3-9C-5 14 26 0 39 16C52 35 29 43 18 39Z"/><path fill="#d1e3f9" d="M54 52l-8-4C20 54 16 22 40 22Q61 22 53 42Z"/><path stroke-width="4" d="M16 23h.1m11-1h.1m8 12h.1m10-1h.1"/>',
  mail:'<path fill="#fff" d="M6 17l47-3 2 32-46 2Z"/><path d="M7 18l24 17 21-20M9 47l15-17m30 15L39 30"/><path fill="#d88288" stroke="none" d="M30 38q-17-14-6-15 5 0 6 4 4-8 9-3t-9 14"/>',
  money:'<path fill="#e6edf9" d="M10 21l32-13 3 11m-35 2 43-3 1 31-44 1Z"/><path fill="white" d="M55 28Q32 26 38 39l17-1Z"/><circle cx="43" cy="33" r="1"/><path d="M16 26v18" stroke-dasharray="2 4"/>',
@@ -29,9 +31,11 @@ function desktop(){
  <button id="duo" data-go="album"><span>${avatar('me')}<i>♡</i>${avatar('main')}</span><strong>${caption}</strong><small>${since?since.replaceAll('-',' . '):'编辑纪念日'}</small></button>
  ${['notes','album','wall','theme'].map(k=>app(k)).join('')}
  </div>
- <button id="radioShortcut" data-go="radio">${pen("music")}<span>一起听</span><i>♪</i></button>
+ <div class="shortcuts"><button id="radioShortcut" data-go="radio">${pen("music")}<span>一起听</span><i>♪</i></button><button data-go="otherPhone">${pen("heart")} TA 的手机</button></div>
  <div class="dock">${['chat','list','settings','lock'].map(k=>app(k,false)).join('')}</div></section>`
  syncMusic()
+ lifeTick()
+ lifeBadges()
 }
 function album(){
  const body=shell('照片与纪念日')
